@@ -239,7 +239,9 @@ class OrdenServicio extends Model
      */
     public function saldo(): float
     {
-        return round((float) $this->total - $this->pagado(), 2);
+        $total = (float) static::withoutGlobalScopes()->whereKey($this->id)->value('total');
+
+        return round($total - $this->pagado(), 2);
     }
 
     /**
