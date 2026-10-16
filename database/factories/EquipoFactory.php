@@ -3,12 +3,13 @@
 namespace Database\Factories;
 
 use App\Models\Cliente;
+use App\Models\Equipo;
 use App\Models\ModeloEquipo;
 use App\Models\Taller;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\Equipo>
+ * @extends Factory<Equipo>
  */
 class EquipoFactory extends Factory
 {

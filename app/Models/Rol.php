@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-
 use Database\Factories\RolFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Rol extends Model
 {
     /** @use HasFactory<RolFactory> */
-    use HasFactory, Auditable;
+    use Auditable, HasFactory;
 
     /**
      * The table associated with the model.

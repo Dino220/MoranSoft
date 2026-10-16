@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
-
 use Database\Factories\SucursalFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Sucursal extends Model
 {
     /** @use HasFactory<SucursalFactory> */
-    use HasFactory, SoftDeletes, PerteneceAUnTaller, Auditable;
+    use Auditable, HasFactory, PerteneceAUnTaller, SoftDeletes;
 
     /**
      * The table associated with the model.

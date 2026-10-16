@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Taller;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\Taller>
+ * @extends Factory<Taller>
  */
 class TallerFactory extends Factory
 {
