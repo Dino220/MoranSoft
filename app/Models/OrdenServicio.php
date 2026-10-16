@@ -71,6 +71,9 @@ class OrdenServicio extends Model
             'fecha_estimada' => 'date',
             'fecha_entrega' => 'datetime',
             'garantia_hasta' => 'date',
+            'subtotal' => 'decimal:2',
+            'iva' => 'decimal:2',
+            'total' => 'decimal:2',
         ];
     }
 
@@ -125,6 +128,10 @@ class OrdenServicio extends Model
 
         if (! in_array($nuevo, self::TRANSICIONES[$anterior] ?? [], true)) {
             throw new DomainException("No se puede pasar la orden de {$anterior} a {$nuevo}.");
+        }
+
+        if ($nuevo === self::ESTADO_ENTREGADO && $this->saldo() > 0) {
+            throw new DomainException('La orden tiene saldo pendiente y no puede entregarse.');
         }
 
         DB::transaction(function () use ($nuevo, $anterior, $usuario, $comentario) {
@@ -200,5 +207,54 @@ class OrdenServicio extends Model
     public function evidencias(): HasMany
     {
         return $this->hasMany(OrdenEvidencia::class);
+    }
+
+    /**
+     * Recalcula subtotal, IVA y total a partir de los detalles.
+     */
+    public function recalcularTotales(): void
+    {
+        $detalles = OrdenDetalle::withoutGlobalScopes()->where('orden_servicio_id', $this->id)->get();
+
+        $this->forceFill([
+            'subtotal' => round((float) $detalles->sum('subtotal'), 2),
+            'iva' => round((float) $detalles->sum('iva'), 2),
+            'total' => round((float) $detalles->sum('total'), 2),
+        ])->saveQuietly();
+    }
+
+    /**
+     * Total pagado con pagos no anulados.
+     */
+    public function pagado(): float
+    {
+        return round((float) Pago::withoutGlobalScopes()
+            ->where('orden_servicio_id', $this->id)
+            ->where('anulado', false)
+            ->sum('monto'), 2);
+    }
+
+    /**
+     * Saldo pendiente de la orden.
+     */
+    public function saldo(): float
+    {
+        return round((float) $this->total - $this->pagado(), 2);
+    }
+
+    /**
+     * @return HasMany<OrdenDetalle, $this>
+     */
+    public function detalles(): HasMany
+    {
+        return $this->hasMany(OrdenDetalle::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Pago, $this>
+     */
+    public function pagos(): HasMany
+    {
+        return $this->hasMany(Pago::class)->orderBy('id');
     }
 }

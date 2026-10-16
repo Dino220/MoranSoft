@@ -32,6 +32,9 @@ return new class extends Migration
             $table->unsignedSmallInteger('garantia_valor')->nullable();
             $table->date('garantia_hasta')->nullable();
             $table->text('garantia_condiciones')->nullable();
+            $table->decimal('subtotal', 10, 2)->default(0);
+            $table->decimal('iva', 10, 2)->default(0);
+            $table->decimal('total', 10, 2)->default(0);
             $table->timestamps();
             $table->softDeletes();
 
