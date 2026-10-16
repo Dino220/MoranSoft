@@ -57,7 +57,7 @@ class ReporteReparacionesTest extends TestCase
         $aprobada->emitir();
         $aprobada->aprobar();
 
-        $resumen = (new ReporteReparaciones())->resumen();
+        $resumen = (new ReporteReparaciones)->resumen();
 
         $this->assertSame(2, $resumen['cotizaciones_emitidas']);
         $this->assertSame(300.0, $resumen['monto_cotizado']);
@@ -133,7 +133,7 @@ class ReporteReparacionesTest extends TestCase
 
         $orden->cambiarEstado(OrdenServicio::ESTADO_ENTREGADO, $usuario);
 
-        $resumen = (new ReporteReparaciones())->resumen();
+        $resumen = (new ReporteReparaciones)->resumen();
 
         $this->assertSame(100.0, $resumen['monto_cotizado']);
         $this->assertSame(100.0, $resumen['monto_aprobado']);

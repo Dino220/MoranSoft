@@ -21,9 +21,13 @@ class Cotizacion extends Model
     use Auditable, HasFactory, PerteneceAUnTaller, SoftDeletes;
 
     public const BORRADOR = 'BORRADOR';
+
     public const ENVIADA = 'ENVIADA';
+
     public const APROBADA = 'APROBADA';
+
     public const RECHAZADA = 'RECHAZADA';
+
     public const CONVERTIDA = 'CONVERTIDA';
 
     /**
