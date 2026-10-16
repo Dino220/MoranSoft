@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Cliente;
 use App\Models\Equipo;
 use App\Models\ModeloEquipo;
+use App\Models\OrdenServicio;
 use App\Models\Sucursal;
 use App\Models\Taller;
 use App\Models\Usuario;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /**
  * Las pruebas deben indicar taller_id; los demás datos se crean dentro de ese taller.
  *
- * @extends Factory<\App\Models\OrdenServicio>
+ * @extends Factory<OrdenServicio>
  */
 class OrdenServicioFactory extends Factory
 {

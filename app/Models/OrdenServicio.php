@@ -21,15 +21,28 @@ use Illuminate\Support\Facades\DB;
     'garantia_condiciones'])]
 class OrdenServicio extends Model
 {
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'ordenes_servicio';
+
     /** @use HasFactory<OrdenServicioFactory> */
     use Auditable, HasFactory, PerteneceAUnTaller, SoftDeletes;
 
     public const ESTADO_RECIBIDO = 'RECIBIDO';
+
     public const ESTADO_EN_DIAGNOSTICO = 'EN_DIAGNOSTICO';
+
     public const ESTADO_ESPERANDO_APROBACION = 'ESPERANDO_APROBACION';
+
     public const ESTADO_EN_REPARACION = 'EN_REPARACION';
+
     public const ESTADO_LISTO = 'LISTO';
+
     public const ESTADO_ENTREGADO = 'ENTREGADO';
+
     public const ESTADO_CANCELADO = 'CANCELADO';
 
     /**

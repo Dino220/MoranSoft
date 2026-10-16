@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\OrdenEvidencia;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\OrdenEvidencia>
+ * @extends Factory<OrdenEvidencia>
  */
 class OrdenEvidenciaFactory extends Factory
 {

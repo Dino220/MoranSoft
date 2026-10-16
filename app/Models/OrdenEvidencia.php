@@ -17,6 +17,13 @@ use Illuminate\Support\Facades\Storage;
     'hash_sha256', 'descripcion', 'subido_por_usuario_id'])]
 class OrdenEvidencia extends Model
 {
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'orden_evidencias';
+
     /** @use HasFactory<OrdenEvidenciaFactory> */
     use Auditable, HasFactory, PerteneceAUnTaller, SoftDeletes;
 
