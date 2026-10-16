@@ -64,7 +64,7 @@ class ReporteReparacionesTest extends TestCase
         $this->assertSame(1, $resumen['cotizaciones_aprobadas']);
         $this->assertSame(200.0, $resumen['monto_aprobado']);
         $this->assertSame(66.67, $resumen['tasa_aprobacion']);
-        $this->assertSame(0.0, $borrador->fresh()->total - 500 + 0.0 * 0);
+        $this->assertSame(Cotizacion::BORRADOR, $borrador->fresh()->estado);
     }
 
     public function test_approved_quote_converts_into_order_with_same_lines(): void
@@ -122,6 +122,24 @@ class ReporteReparacionesTest extends TestCase
             'usuario_id' => $usuario->id,
         ]);
 
+        // Sin saldo pendiente no se puede entregar; se cobra el resto antes.
+        Pago::create([
+            'taller_id' => $taller->id,
+            'orden_servicio_id' => $orden->id,
+            'monto' => 40,
+            'forma_pago' => 'transferencia',
+            'usuario_id' => $usuario->id,
+        ]);
+
         $orden->cambiarEstado(OrdenServicio::ESTADO_ENTREGADO, $usuario);
+
+        $resumen = (new ReporteReparaciones())->resumen();
+
+        $this->assertSame(100.0, $resumen['monto_cotizado']);
+        $this->assertSame(100.0, $resumen['monto_aprobado']);
+        $this->assertSame(1, $resumen['ordenes_entregadas']);
+        $this->assertSame(100.0, $resumen['monto_realizado']);
+        $this->assertSame(100.0, $resumen['monto_cobrado']);
+        $this->assertSame(0.0, $resumen['saldo_pendiente']);
     }
 }
