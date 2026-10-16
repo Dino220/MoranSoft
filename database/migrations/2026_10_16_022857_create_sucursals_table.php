@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('sucursales', function (Blueprint $table) {
             $table->id();
-            $table->string('codigo', 10)->unique();
+            $table->foreignId('taller_id')->constrained('talleres')->cascadeOnDelete();
+            $table->string('codigo', 10);
             $table->string('nombre', 100);
             $table->string('direccion', 255);
             $table->string('telefono', 15)->nullable();
@@ -22,6 +23,8 @@ return new class extends Migration
             $table->boolean('activo')->default(true);
             $table->timestamps();
             $table->softDeletes();
+
+            $table->unique(['taller_id', 'codigo']);
         });
     }
 

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Sucursal;
+use App\Models\Taller;
 use Illuminate\Database\Seeder;
 
 class SucursalSeeder extends Seeder
@@ -12,9 +13,12 @@ class SucursalSeeder extends Seeder
      */
     public function run(): void
     {
+        $taller = Taller::query()->where('nombre', 'Taller Demo')->firstOrFail();
+
         Sucursal::updateOrCreate(
-            ['codigo' => 'MAT'],
+            ['taller_id' => $taller->id, 'codigo' => 'MAT'],
             [
+                'taller_id' => $taller->id,
                 'nombre' => 'Matriz Demo',
                 'direccion' => 'Guayaquil, Guayas (dato de prueba)',
                 'telefono' => null,

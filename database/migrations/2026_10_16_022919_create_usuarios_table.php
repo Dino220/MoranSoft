@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('usuarios', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('taller_id')->constrained('talleres')->cascadeOnDelete();
             $table->foreignId('rol_id')->constrained('roles');
             $table->string('cedula', 13)->unique();
             $table->string('nombres', 80);

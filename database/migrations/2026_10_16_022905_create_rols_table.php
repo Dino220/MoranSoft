@@ -13,10 +13,13 @@ return new class extends Migration
     {
         Schema::create('roles', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 50)->unique();
+            $table->foreignId('taller_id')->nullable()->constrained('talleres')->cascadeOnDelete();
+            $table->string('nombre', 50);
             $table->string('descripcion', 255)->nullable();
             $table->boolean('es_sistema')->default(false);
             $table->timestamps();
+
+            $table->unique(['taller_id', 'nombre']);
         });
     }
 

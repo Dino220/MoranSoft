@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['rol_id', 'cedula', 'nombres', 'apellidos', 'email', 'telefono', 'password', 'especialidad', 'costo_hora', 'activo'])]
+#[Fillable(['taller_id', 'rol_id', 'cedula', 'nombres', 'apellidos', 'email', 'telefono', 'password', 'especialidad', 'costo_hora', 'activo'])]
 #[Hidden(['password', 'remember_token'])]
 class Usuario extends Authenticatable
 {
@@ -122,5 +122,15 @@ class Usuario extends Authenticatable
     {
         return $this->belongsToMany(Sucursal::class, 'usuario_sucursal', 'usuario_id', 'sucursal_id')
             ->withPivot('es_principal');
+    }
+
+    /**
+     * Get the workshop this record belongs to.
+     *
+     * @return BelongsTo<Taller, $this>
+     */
+    public function taller(): BelongsTo
+    {
+        return $this->belongsTo(Taller::class);
     }
 }

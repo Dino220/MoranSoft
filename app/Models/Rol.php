@@ -6,10 +6,11 @@ use Database\Factories\RolFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['nombre', 'descripcion', 'es_sistema'])]
+#[Fillable(['taller_id', 'nombre', 'descripcion', 'es_sistema'])]
 class Rol extends Model
 {
     /** @use HasFactory<RolFactory> */
@@ -52,5 +53,15 @@ class Rol extends Model
     public function usuarios(): HasMany
     {
         return $this->hasMany(Usuario::class, 'rol_id');
+    }
+
+    /**
+     * Get the workshop this record belongs to.
+     *
+     * @return BelongsTo<Taller, $this>
+     */
+    public function taller(): BelongsTo
+    {
+        return $this->belongsTo(Taller::class);
     }
 }
