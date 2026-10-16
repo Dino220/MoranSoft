@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use App\Models\Concerns\CalculaLinea;
 use App\Models\Concerns\PerteneceAUnTaller;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'descuento', 'iva_porcentaje'])]
 class OrdenDetalle extends Model
 {
-    use Auditable, PerteneceAUnTaller, SoftDeletes;
+    use Auditable, CalculaLinea, PerteneceAUnTaller, SoftDeletes;
 
     /**
      * The table associated with the model.
@@ -24,16 +25,6 @@ class OrdenDetalle extends Model
 
     protected static function booted(): void
     {
-        static::saving(function (OrdenDetalle $detalle) {
-            $bruto = round((float) $detalle->cantidad * (float) $detalle->precio_unitario, 2);
-            $subtotal = round($bruto - (float) $detalle->descuento, 2);
-            $iva = round($subtotal * ((float) $detalle->iva_porcentaje / 100), 2);
-
-            $detalle->subtotal = $subtotal;
-            $detalle->iva = $iva;
-            $detalle->total = round($subtotal + $iva, 2);
-        });
-
         static::saved(fn (OrdenDetalle $detalle) => $detalle->orden?->recalcularTotales());
         static::deleted(fn (OrdenDetalle $detalle) => $detalle->orden?->recalcularTotales());
     }
