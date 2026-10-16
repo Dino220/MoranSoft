@@ -63,6 +63,14 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (! Auth::user()->activo) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Esta cuenta está desactivada. Contacte al administrador.',
+            ]);
+        }
+
         Auth::user()->registrarAcceso();
         Auditoria::registrar('LOGIN', Auth::user());
         RateLimiter::clear($this->throttleKey());
