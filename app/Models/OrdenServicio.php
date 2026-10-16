@@ -259,4 +259,76 @@ class OrdenServicio extends Model
     {
         return $this->hasMany(Pago::class)->orderBy('id');
     }
+
+    /**
+     * Crea la revisión de recepción a partir de los elementos del tipo de equipo.
+     * No duplica la revisión si ya existe.
+     */
+    public function cargarChecklist(): void
+    {
+        if (OrdenChecklist::withoutGlobalScopes()->where('orden_servicio_id', $this->id)->exists()) {
+            return;
+        }
+
+        $tipoId = Equipo::withoutGlobalScopes()->find($this->equipo_id)?->modelo?->tipo_equipo_id;
+
+        ChecklistItemEquipo::withoutGlobalScopes()
+            ->where('tipo_equipo_id', $tipoId)
+            ->where('activo', true)
+            ->orderBy('id')
+            ->get()
+            ->each(fn (ChecklistItemEquipo $item) => OrdenChecklist::create([
+                'taller_id' => $this->taller_id,
+                'orden_servicio_id' => $this->id,
+                'nombre' => $item->nombre,
+                'presente' => false,
+            ]));
+    }
+
+    /**
+     * Asigna un técnico. La asignación anterior queda cerrada con su fecha de fin.
+     *
+     * @throws DomainException
+     */
+    public function asignarTecnico(Usuario $tecnico, Usuario $asignadoPor): void
+    {
+        if (! $tecnico->activo || (int) $tecnico->taller_id !== (int) $this->taller_id) {
+            throw new DomainException('El técnico debe estar activo y pertenecer al mismo taller.');
+        }
+
+        DB::transaction(function () use ($tecnico, $asignadoPor) {
+            OrdenAsignacion::withoutGlobalScopes()
+                ->where('orden_servicio_id', $this->id)
+                ->whereNull('fecha_fin')
+                ->get()
+                ->each(fn (OrdenAsignacion $abierta) => $abierta->update(['fecha_fin' => now()]));
+
+            OrdenAsignacion::create([
+                'taller_id' => $this->taller_id,
+                'orden_servicio_id' => $this->id,
+                'tecnico_id' => $tecnico->id,
+                'asignado_por_usuario_id' => $asignadoPor->id,
+                'fecha_inicio' => now(),
+            ]);
+
+            $this->tecnico_id = $tecnico->id;
+            $this->save();
+        });
+    }
+
+    /**
+     * @return HasMany<OrdenChecklist, $this>
+     */
+    public function checklist(): HasMany
+    {
+        return $this->hasMany(OrdenChecklist::class, 'orden_servicio_id')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<OrdenAsignacion, $this>
+     */
+    public function asignaciones(): HasMany
+    {
+        return $this->hasMany(OrdenAsignacion::class, 'orden_servicio_id')->orderBy('id');
+    }
 }
