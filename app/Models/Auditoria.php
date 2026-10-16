@@ -43,6 +43,26 @@ class Auditoria extends Model
     }
 
     /**
+     * Register an action performed on a user's record.
+     *
+     * @param  array<string, mixed>|null  $antes
+     * @param  array<string, mixed>|null  $despues
+     */
+    public static function registrar(string $accion, Usuario $usuario, ?array $antes = null, ?array $despues = null): self
+    {
+        return self::create([
+            'usuario_id' => $usuario->id,
+            'tabla' => 'usuarios',
+            'registro_id' => $usuario->id,
+            'accion' => $accion,
+            'valores_antes' => $antes,
+            'valores_despues' => $despues,
+            'ip' => request()->ip(),
+            'fecha' => now(),
+        ]);
+    }
+
+    /**
      * Get the user who performed the action.
      *
      * @return BelongsTo<Usuario, $this>

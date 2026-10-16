@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\Auditoria;
 use App\Models\Usuario;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -63,6 +64,7 @@ class LoginRequest extends FormRequest
         }
 
         Auth::user()->registrarAcceso();
+        Auditoria::registrar('LOGIN', Auth::user());
         RateLimiter::clear($this->throttleKey());
     }
 
