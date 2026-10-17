@@ -141,7 +141,7 @@ class InventarioTest extends TestCase
             'tabla' => 'productos',
             'registro_id' => $producto->id,
             'campo' => 'precio_venta',
-            'valor_nuevo' => '30.00',
+            'valor_nuevo' => '30',
             'usuario_id' => $usuario->id,
         ]);
     }
