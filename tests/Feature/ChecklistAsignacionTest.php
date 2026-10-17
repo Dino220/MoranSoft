@@ -6,7 +6,6 @@ use App\Models\ChecklistItemEquipo;
 use App\Models\Cliente;
 use App\Models\Equipo;
 use App\Models\ModeloEquipo;
-use App\Models\OrdenAsignacion;
 use App\Models\OrdenChecklist;
 use App\Models\OrdenServicio;
 use App\Models\Sucursal;

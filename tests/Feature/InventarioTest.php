@@ -70,7 +70,7 @@ class InventarioTest extends TestCase
         [, $usuario, $sucursal, $producto] = $this->base();
         $proveedor = Proveedor::create(['taller_id' => $sucursal->taller_id, 'nombre' => 'Distribuidora Norte']);
 
-        (new Inventario())->registrarEntrada($sucursal, $producto, 5, 8.50, $proveedor, 'FAC-001', $usuario);
+        (new Inventario)->registrarEntrada($sucursal, $producto, 5, 8.50, $proveedor, 'FAC-001', $usuario);
 
         $registro = InventarioSucursal::query()->where('producto_id', $producto->id)->firstOrFail();
         $this->assertSame(5.0, (float) $registro->stock);
@@ -85,7 +85,7 @@ class InventarioTest extends TestCase
     public function test_repair_uses_oldest_lot_first_and_keeps_traceability(): void
     {
         [$taller, $usuario, $sucursal, $producto] = $this->base();
-        $inventario = new Inventario();
+        $inventario = new Inventario;
 
         $inventario->registrarEntrada($sucursal, $producto, 2, 5.00, null, 'FAC-A', $usuario);
         $inventario->registrarEntrada($sucursal, $producto, 3, 9.00, null, 'FAC-B', $usuario);
@@ -104,12 +104,12 @@ class InventarioTest extends TestCase
     public function test_repair_without_enough_stock_is_rejected_and_nothing_changes(): void
     {
         [$taller, $usuario, $sucursal, $producto] = $this->base();
-        (new Inventario())->registrarEntrada($sucursal, $producto, 1, 5.00, null, null, $usuario);
+        (new Inventario)->registrarEntrada($sucursal, $producto, 1, 5.00, null, null, $usuario);
 
         $detalle = $this->ordenConRepuesto($taller, $usuario, $sucursal, $producto, 4);
 
         $this->expectException(DomainException::class);
-        (new Inventario())->despacharRepuesto($detalle, $usuario);
+        (new Inventario)->despacharRepuesto($detalle, $usuario);
     }
 
     public function test_stock_traffic_light_follows_the_rules(): void
