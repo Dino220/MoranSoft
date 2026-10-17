@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['taller_id', 'orden_servicio_id', 'tipo', 'descripcion', 'cantidad', 'precio_unitario',
-    'descuento', 'iva_porcentaje'])]
+    'descuento', 'iva_porcentaje', 'producto_id'])]
 class OrdenDetalle extends Model
 {
     use Auditable, CalculaLinea, PerteneceAUnTaller, SoftDeletes;
