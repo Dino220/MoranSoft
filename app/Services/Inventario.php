@@ -32,12 +32,13 @@ class Inventario
         ?string $referencia,
         Usuario $usuario,
         ?string $motivo = null,
+        ?int $compraDetalleId = null,
     ): InventarioLote {
         if ($cantidad <= 0) {
             throw new DomainException('La cantidad de entrada debe ser mayor que cero.');
         }
 
-        return DB::transaction(function () use ($sucursal, $producto, $cantidad, $costoUnitario, $proveedor, $referencia, $usuario, $motivo) {
+        return DB::transaction(function () use ($sucursal, $producto, $cantidad, $costoUnitario, $proveedor, $referencia, $usuario, $motivo, $compraDetalleId) {
             $registro = $this->registroSucursal($sucursal, $producto);
 
             $lote = InventarioLote::create([
@@ -45,6 +46,7 @@ class Inventario
                 'sucursal_id' => $sucursal->id,
                 'producto_id' => $producto->id,
                 'proveedor_id' => $proveedor?->id,
+                'compra_detalle_id' => $compraDetalleId,
                 'referencia_compra' => $referencia,
                 'costo_unitario' => $costoUnitario,
                 'cantidad_inicial' => $cantidad,
