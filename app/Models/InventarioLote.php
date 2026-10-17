@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Entrada de un producto por compra, con su costo y cuánto queda disponible.
  * Permite saber de qué proveedor y a qué costo salió cada repuesto usado.
  */
-#[Fillable(['taller_id', 'sucursal_id', 'producto_id', 'proveedor_id', 'referencia_compra',
+#[Fillable(['taller_id', 'sucursal_id', 'producto_id', 'proveedor_id', 'compra_detalle_id', 'referencia_compra',
     'costo_unitario', 'cantidad_inicial', 'cantidad_disponible', 'fecha_ingreso'])]
 class InventarioLote extends Model
 {
