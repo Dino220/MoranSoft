@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+use App\Models\Concerns\PerteneceAUnTaller;
 use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -13,12 +15,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['rol_id', 'cedula', 'nombres', 'apellidos', 'email', 'telefono', 'password', 'especialidad', 'costo_hora', 'activo'])]
+#[Fillable(['taller_id', 'rol_id', 'cedula', 'nombres', 'apellidos', 'email', 'telefono', 'password', 'especialidad', 'costo_hora', 'activo'])]
 #[Hidden(['password', 'remember_token'])]
 class Usuario extends Authenticatable
 {
     /** @use HasFactory<UsuarioFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    use Auditable, HasFactory, Notifiable, PerteneceAUnTaller, SoftDeletes;
 
     /**
      * The table associated with the model.
@@ -122,5 +124,15 @@ class Usuario extends Authenticatable
     {
         return $this->belongsToMany(Sucursal::class, 'usuario_sucursal', 'usuario_id', 'sucursal_id')
             ->withPivot('es_principal');
+    }
+
+    /**
+     * Get the workshop this record belongs to.
+     *
+     * @return BelongsTo<Taller, $this>
+     */
+    public function taller(): BelongsTo
+    {
+        return $this->belongsTo(Taller::class);
     }
 }

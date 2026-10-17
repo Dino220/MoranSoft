@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use LogicException;
 
-#[Fillable(['usuario_id', 'tabla', 'registro_id', 'accion', 'valores_antes', 'valores_despues', 'ip', 'fecha'])]
+#[Fillable(['taller_id', 'sucursal_id', 'usuario_id', 'accion', 'tabla', 'registro_id', 'campo',
+    'valor_anterior', 'valor_nuevo', 'evento_id', 'motivo', 'ip', 'user_agent', 'fecha'])]
 class Auditoria extends Model
 {
     /** @use HasFactory<AuditoriaFactory> */
@@ -29,35 +31,57 @@ class Auditoria extends Model
     public $timestamps = false;
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Las auditorías son de solo escritura: nadie puede editarlas ni borrarlas.
      */
-    protected function casts(): array
+    protected static function booted(): void
     {
-        return [
-            'valores_antes' => 'array',
-            'valores_despues' => 'array',
-            'fecha' => 'datetime',
-        ];
+        static::updating(fn () => throw new LogicException('Los registros de auditoría no se pueden modificar.'));
+        static::deleting(fn () => throw new LogicException('Los registros de auditoría no se pueden eliminar.'));
     }
 
     /**
-     * Register an action performed on a user's record.
-     *
-     * @param  array<string, mixed>|null  $antes
-     * @param  array<string, mixed>|null  $despues
+     * Registra una acción de sesión (LOGIN, LOGOUT) sobre el propio usuario.
      */
-    public static function registrar(string $accion, Usuario $usuario, ?array $antes = null, ?array $despues = null): self
+    public static function registrar(string $accion, Usuario $usuario, ?string $motivo = null): self
     {
         return self::create([
+            'taller_id' => $usuario->taller_id,
             'usuario_id' => $usuario->id,
+            'accion' => $accion,
             'tabla' => 'usuarios',
             'registro_id' => $usuario->id,
-            'accion' => $accion,
-            'valores_antes' => $antes,
-            'valores_despues' => $despues,
+            'motivo' => $motivo,
             'ip' => request()->ip(),
+            'user_agent' => mb_substr((string) request()->userAgent(), 0, 255),
+            'fecha' => now(),
+        ]);
+    }
+
+    /**
+     * Registra un cambio de un campo de un modelo auditable.
+     */
+    public static function registrarCambio(
+        object $modelo,
+        string $accion,
+        ?string $campo,
+        ?string $valorAnterior,
+        ?string $valorNuevo,
+        ?string $eventoId,
+    ): self {
+        $usuario = auth()->user();
+
+        return self::create([
+            'taller_id' => $modelo->taller_id ?? $usuario?->taller_id,
+            'usuario_id' => $usuario?->id,
+            'accion' => $accion,
+            'tabla' => $modelo->getTable(),
+            'registro_id' => $modelo->getKey(),
+            'campo' => $campo,
+            'valor_anterior' => $valorAnterior,
+            'valor_nuevo' => $valorNuevo,
+            'evento_id' => $eventoId,
+            'ip' => request()->ip(),
+            'user_agent' => mb_substr((string) request()->userAgent(), 0, 255),
             'fecha' => now(),
         ]);
     }

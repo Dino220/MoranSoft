@@ -44,7 +44,7 @@ class RolSeeder extends Seeder
 
         foreach ($roles as $nombre => $datos) {
             $rol = Rol::updateOrCreate(
-                ['nombre' => $nombre],
+                ['nombre' => $nombre, 'taller_id' => null],
                 ['descripcion' => $datos['descripcion'], 'es_sistema' => true],
             );
 

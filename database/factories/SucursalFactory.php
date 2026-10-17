@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Sucursal;
+use App\Models\Taller;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,6 +19,7 @@ class SucursalFactory extends Factory
     public function definition(): array
     {
         return [
+            'taller_id' => Taller::factory(),
             'codigo' => fake()->unique()->bothify('SUC-##'),
             'nombre' => 'Sucursal '.fake()->city(),
             'direccion' => fake()->address(),

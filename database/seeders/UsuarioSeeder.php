@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Rol;
 use App\Models\Sucursal;
+use App\Models\Taller;
 use App\Models\Usuario;
 use Illuminate\Database\Seeder;
 
@@ -17,12 +18,14 @@ class UsuarioSeeder extends Seeder
      */
     public function run(): void
     {
-        $rolPropietario = Rol::query()->where('nombre', 'PROPIETARIO')->firstOrFail();
-        $sucursalMatriz = Sucursal::query()->where('codigo', 'MAT')->firstOrFail();
+        $taller = Taller::query()->where('nombre', 'Taller Demo')->firstOrFail();
+        $rolPropietario = Rol::query()->where('nombre', 'PROPIETARIO')->whereNull('taller_id')->firstOrFail();
+        $sucursalMatriz = Sucursal::query()->where('taller_id', $taller->id)->where('codigo', 'MAT')->firstOrFail();
 
         $propietario = Usuario::updateOrCreate(
             ['email' => 'propietario@moransoft.test'],
             [
+                'taller_id' => $taller->id,
                 'rol_id' => $rolPropietario->id,
                 'cedula' => '0900000000',
                 'nombres' => 'Propietario',

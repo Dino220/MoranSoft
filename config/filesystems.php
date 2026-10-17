@@ -30,6 +30,13 @@ return [
 
     'disks' => [
 
+        'evidencias' => [
+            'driver' => 'local',
+            'root' => storage_path('app/evidencias'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

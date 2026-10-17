@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Rol;
+use App\Models\Taller;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -26,6 +27,7 @@ class UsuarioFactory extends Factory
     public function definition(): array
     {
         return [
+            'taller_id' => Taller::factory(),
             'rol_id' => Rol::factory(),
             'cedula' => fake()->unique()->numerify('##########'),
             'nombres' => fake()->firstName(),
