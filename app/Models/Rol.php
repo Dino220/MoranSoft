@@ -17,6 +17,9 @@ class Rol extends Model
     /** @use HasFactory<RolFactory> */
     use Auditable, HasFactory;
 
+    /** Nombre del rol con acceso total. */
+    public const PROPIETARIO = 'PROPIETARIO';
+
     /**
      * The table associated with the model.
      *

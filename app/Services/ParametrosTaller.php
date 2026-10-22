@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Auditoria;
+use App\Models\Taller;
+use App\Models\Usuario;
+use DomainException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Parámetros generales de cada taller (IVA, garantía por defecto, validez de cotizaciones...).
+ * Cada taller guarda solo lo que cambió; lo demás toma el valor por defecto. Todo cambio queda auditado.
+ */
+class ParametrosTaller
+{
+    /**
+     * Parámetros que existen y su valor por defecto.
+     *
+     * @var array<string, int|float>
+     */
+    public const POR_DEFECTO = [
+        'iva_porcentaje' => 15,
+        'garantia_dias_defecto' => 30,
+        'cotizacion_validez_dias' => 7,
+        'stock_minimo_defecto' => 2,
+        'margen_servicios_porcentaje' => 30,
+    ];
+
+    /**
+     * Valor de un parámetro para un taller.
+     *
+     * @throws DomainException
+     */
+    public function obtener(Taller $taller, string $clave): int|float
+    {
+        $this->validarClave($clave);
+
+        return $taller->configuracion[$clave] ?? self::POR_DEFECTO[$clave];
+    }
+
+    /**
+     * Todos los parámetros del taller, con el valor por defecto donde no hay uno propio.
+     *
+     * @return array<string, int|float>
+     */
+    public function todos(Taller $taller): array
+    {
+        return array_merge(
+            self::POR_DEFECTO,
+            array_intersect_key($taller->configuracion ?? [], self::POR_DEFECTO),
+        );
+    }
+
+    /**
+     * Cambia un parámetro y deja el valor anterior y el nuevo en la auditoría.
+     *
+     * @throws DomainException
+     */
+    public function establecer(Taller $taller, string $clave, int|float $valor, Usuario $usuario): void
+    {
+        $this->validarClave($clave);
+
+        if ($valor < 0) {
+            throw new DomainException('El valor del parámetro no puede ser negativo.');
+        }
+
+        if (str_ends_with($clave, '_porcentaje') && $valor > 100) {
+            throw new DomainException('Un porcentaje no puede ser mayor que 100.');
+        }
+
+        $anterior = $this->obtener($taller, $clave);
+
+        if ((float) $anterior === (float) $valor) {
+            return;
+        }
+
+        $configuracion = $taller->configuracion ?? [];
+        $configuracion[$clave] = $valor;
+
+        DB::transaction(function () use ($taller, $clave, $valor, $anterior, $configuracion, $usuario) {
+            $taller->update(['configuracion' => $configuracion]);
+
+            Auditoria::create([
+                'taller_id' => $taller->id,
+                'usuario_id' => $usuario->id,
+                'accion' => 'ACTUALIZAR',
+                'tabla' => 'talleres',
+                'registro_id' => $taller->id,
+                'campo' => 'configuracion.'.$clave,
+                'valor_anterior' => (string) $anterior,
+                'valor_nuevo' => (string) $valor,
+                'evento_id' => (string) Str::uuid(),
+                'ip' => request()->ip(),
+                'user_agent' => mb_substr((string) request()->userAgent(), 0, 255),
+                'fecha' => now(),
+            ]);
+        });
+    }
+
+    /**
+     * @throws DomainException
+     */
+    private function validarClave(string $clave): void
+    {
+        if (! array_key_exists($clave, self::POR_DEFECTO)) {
+            throw new DomainException("El parámetro {$clave} no existe.");
+        }
+    }
+}
