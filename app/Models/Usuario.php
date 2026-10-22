@@ -105,6 +105,37 @@ class Usuario extends Authenticatable
         ])->save();
     }
 
+    /** Códigos de permiso del rol, cargados una sola vez por instancia. */
+    private ?array $codigosDePermisos = null;
+
+    /**
+     * Indica si el usuario puede realizar una acción. Una cuenta desactivada no tiene ningún permiso,
+     * y el propietario tiene todos, incluidos los que se agreguen después.
+     */
+    public function tienePermiso(string $codigo): bool
+    {
+        if (! $this->activo || $this->rol === null) {
+            return false;
+        }
+
+        if ($this->rol->es_sistema && $this->rol->nombre === Rol::PROPIETARIO) {
+            return true;
+        }
+
+        $this->codigosDePermisos ??= $this->rol->permisos()->pluck('codigo')->all();
+
+        return in_array($codigo, $this->codigosDePermisos, true);
+    }
+
+    /**
+     * Descarta los permisos guardados en memoria, por ejemplo después de cambiar el rol del usuario.
+     */
+    public function olvidarPermisos(): void
+    {
+        $this->codigosDePermisos = null;
+        $this->unsetRelation('rol');
+    }
+
     /**
      * Get the role assigned to the user.
      *

@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 #[Fillable(['taller_id', 'sucursal_id', 'cliente_id', 'equipo_id', 'tipo_servicio', 'orden_origen_id',
     'recibido_por_usuario_id', 'tecnico_id', 'prioridad', 'falla_reportada', 'diagnostico',
@@ -44,6 +45,21 @@ class OrdenServicio extends Model
     public const ESTADO_ENTREGADO = 'ENTREGADO';
 
     public const ESTADO_CANCELADO = 'CANCELADO';
+
+    /**
+     * Cómo se le muestra cada estado al cliente.
+     *
+     * @var array<string, string>
+     */
+    public const ESTADOS_TEXTO = [
+        self::ESTADO_RECIBIDO => 'Recibido',
+        self::ESTADO_EN_DIAGNOSTICO => 'En diagnóstico',
+        self::ESTADO_ESPERANDO_APROBACION => 'Esperando su aprobación',
+        self::ESTADO_EN_REPARACION => 'En reparación',
+        self::ESTADO_LISTO => 'Listo para retirar',
+        self::ESTADO_ENTREGADO => 'Entregado',
+        self::ESTADO_CANCELADO => 'Cancelado',
+    ];
 
     /**
      * Transiciones permitidas entre estados. Cualquier otro cambio se rechaza.
@@ -81,6 +97,7 @@ class OrdenServicio extends Model
     {
         static::creating(function (OrdenServicio $orden) {
             $orden->estado ??= self::ESTADO_RECIBIDO;
+            $orden->token_seguimiento ??= (string) Str::uuid();
 
             if (empty($orden->numero)) {
                 $orden->numero = $orden->generarNumero();
@@ -242,6 +259,70 @@ class OrdenServicio extends Model
         $total = (float) static::withoutGlobalScopes()->whereKey($this->id)->value('total');
 
         return round($total - $this->pagado(), 2);
+    }
+
+    /**
+     * Agrega una nota a la orden. Las notas no se editan ni se borran.
+     *
+     * @throws DomainException
+     */
+    public function agregarNota(Usuario $usuario, string $texto, string $tipo = OrdenNota::TIPO_TECNICA): OrdenNota
+    {
+        if (trim($texto) === '') {
+            throw new DomainException('La nota no puede estar vacía.');
+        }
+
+        if (! in_array($tipo, OrdenNota::TIPOS, true)) {
+            throw new DomainException('El tipo de nota no es válido.');
+        }
+
+        return OrdenNota::create([
+            'taller_id' => $this->taller_id,
+            'orden_servicio_id' => $this->id,
+            'usuario_id' => $usuario->id,
+            'tipo' => $tipo,
+            'texto' => $texto,
+        ]);
+    }
+
+    /**
+     * Costo de mano de obra de la orden: suma de las sesiones de trabajo ya cerradas.
+     */
+    public function costoManoObra(): float
+    {
+        return round((float) SesionTrabajo::withoutGlobalScopes()
+            ->where('orden_servicio_id', $this->id)
+            ->whereNotNull('fin')
+            ->sum('costo_mano_obra'), 2);
+    }
+
+    /**
+     * Horas trabajadas en la orden, según las sesiones cerradas.
+     */
+    public function horasTrabajadas(): float
+    {
+        $minutos = (int) SesionTrabajo::withoutGlobalScopes()
+            ->where('orden_servicio_id', $this->id)
+            ->whereNotNull('fin')
+            ->sum('minutos');
+
+        return round($minutos / 60, 2);
+    }
+
+    /**
+     * @return HasMany<SesionTrabajo, $this>
+     */
+    public function sesiones(): HasMany
+    {
+        return $this->hasMany(SesionTrabajo::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<OrdenNota, $this>
+     */
+    public function notas(): HasMany
+    {
+        return $this->hasMany(OrdenNota::class)->orderBy('id');
     }
 
     /**
