@@ -65,14 +65,6 @@ class Seguimiento {
   bool get terminada => estado == 'ENTREGADO' || estado == 'CANCELADO';
 }
 
-/// Extrae el código de seguimiento de lo que pegue el cliente: el código solo o el enlace completo.
-String? extraerCodigo(String texto) {
-  final coincidencia = RegExp(
-    r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
-  ).firstMatch(texto);
-  return coincidencia?.group(0)?.toLowerCase();
-}
-
 String formatoFecha(DateTime? fecha, {bool conHora = false}) {
   if (fecha == null) return '—';
   final f = fecha.toLocal();

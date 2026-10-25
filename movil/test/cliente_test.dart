@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:moransoft_movil/api/api_client.dart';
+import 'package:moransoft_movil/models/codigo.dart';
 import 'package:moransoft_movil/models/seguimiento.dart';
 import 'package:moransoft_movil/state/sesion_provider.dart';
 
@@ -32,11 +33,26 @@ final _sesionJson = {
 };
 
 void main() {
-  test('extraerCodigo acepta el código solo o dentro de un enlace', () {
-    expect(extraerCodigo(_codigo), _codigo);
-    expect(extraerCodigo('  ${_codigo.toUpperCase()} '), _codigo);
-    expect(extraerCodigo('https://taller.ec/seguimiento/$_codigo'), _codigo);
-    expect(extraerCodigo('hola'), isNull);
+  test('normalizarCodigo entiende el código largo, el enlace del QR y el código corto', () {
+    expect(normalizarCodigo(_codigo), _codigo);
+    expect(normalizarCodigo('  ${_codigo.toUpperCase()} '), _codigo);
+    expect(normalizarCodigo('https://taller.ec/s/$_codigo'), _codigo);
+    expect(normalizarCodigo('k7m2q-9xa4b'), 'K7M2Q9XA4B');
+    expect(normalizarCodigo('K7M2Q 9XA4B'), 'K7M2Q9XA4B');
+    expect(normalizarCodigo('K7M2Q-9XA4B-X'), isNull);
+    expect(normalizarCodigo('K7M2Q-9XA4U'), isNull);
+    expect(normalizarCodigo('hola'), isNull);
+  });
+
+  test('el código corto corrige confusiones comunes al escribir', () {
+    expect(limpiarCodigoCorto('o1l-ABC'), '011ABC');
+
+    final formateador = FormateadorCodigo();
+    final resultado = formateador.formatEditUpdate(TextEditingValue.empty, const TextEditingValue(text: 'k7m2q9xa4b'));
+    expect(resultado.text, 'K7M2Q-9XA4B');
+
+    final largo = formateador.formatEditUpdate(TextEditingValue.empty, const TextEditingValue(text: _codigo));
+    expect(largo.text, _codigo);
   });
 
   test('Seguimiento.fromJson arma el equipo y el historial', () {

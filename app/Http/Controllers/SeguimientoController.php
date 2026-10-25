@@ -18,7 +18,7 @@ class SeguimientoController extends Controller
 {
     public function __invoke(string $token): JsonResponse
     {
-        $orden = OrdenServicio::withoutGlobalScopes()->where('token_seguimiento', $token)->first();
+        $orden = OrdenServicio::porCodigo($token);
 
         if ($orden === null) {
             return response()->json(['mensaje' => 'No encontramos una orden con ese código.'], 404);

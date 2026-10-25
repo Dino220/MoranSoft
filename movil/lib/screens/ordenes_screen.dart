@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../api/api_client.dart';
 import '../models/seguimiento.dart';
 import '../state/sesion_provider.dart';
+import '../widgets/tarjeta_orden.dart';
+import 'escaner_screen.dart';
 import 'seguimiento_screen.dart';
 
 class OrdenesScreen extends StatefulWidget {
@@ -37,16 +39,39 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
     }
   }
 
+  Future<void> _escanear() async {
+    final codigo = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const EscanerScreen()));
+    if (codigo != null && mounted) {
+      await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => SeguimientoScreen(codigo: codigo)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final sesion = context.watch<SesionProvider>();
+    final texto = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mis reparaciones'),
         actions: [
-          IconButton(tooltip: 'Cerrar sesión', icon: const Icon(Icons.logout), onPressed: () => sesion.logout()),
+          PopupMenuButton<String>(
+            tooltip: 'Mi cuenta',
+            icon: const Icon(Icons.account_circle_outlined),
+            onSelected: (valor) {
+              if (valor == 'salir') sesion.logout();
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem<String>(enabled: false, child: Text(sesion.email ?? '')),
+              const PopupMenuItem<String>(value: 'salir', child: Text('Cerrar sesión')),
+            ],
+          ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _escanear,
+        icon: const Icon(Icons.qr_code_scanner),
+        label: const Text('Escanear QR'),
       ),
       body: FutureBuilder<List<Seguimiento>>(
         future: _futuro,
@@ -60,8 +85,12 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(error is ApiException ? error.mensaje : 'No se pudieron cargar sus reparaciones.', textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
+                  Text(
+                    error is ApiException ? error.mensaje : 'No se pudieron cargar sus reparaciones.',
+                    textAlign: TextAlign.center,
+                    style: texto.bodyLarge,
+                  ),
+                  const SizedBox(height: 16),
                   OutlinedButton(onPressed: _recargar, child: const Text('Reintentar')),
                 ]),
               ),
@@ -72,20 +101,24 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
           return RefreshIndicator(
             onRefresh: _recargar,
             child: ordenes.isEmpty
-                ? ListView(children: const [SizedBox(height: 120), Center(child: Text('Todavía no tiene reparaciones.'))])
+                ? ListView(children: [
+                    const SizedBox(height: 120),
+                    Center(child: Text('Todavía no tiene reparaciones.', style: texto.bodyLarge)),
+                  ])
                 : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                     itemCount: ordenes.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, i) {
                       final orden = ordenes[i];
-                      return ListTile(
-                        leading: const Icon(Icons.tv),
-                        title: Text('${orden.numero} · ${orden.equipo}'),
-                        subtitle: Text('Recibido el ${formatoFecha(orden.recibidoEl)}'),
-                        trailing: Chip(label: Text(orden.estadoTexto)),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => SeguimientoScreen(ordenId: orden.id!)),
-                        ),
+                      return TarjetaOrden(
+                        orden: orden,
+                        onTap: () async {
+                          await Navigator.of(context).push<void>(
+                            MaterialPageRoute(builder: (_) => SeguimientoScreen(ordenId: orden.id)),
+                          );
+                          if (mounted) _recargar();
+                        },
                       );
                     },
                   ),

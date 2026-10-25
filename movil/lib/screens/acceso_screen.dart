@@ -1,139 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../api/api_client.dart';
-import '../models/seguimiento.dart';
 import '../state/sesion_provider.dart';
+import '../widgets/cabecera_marca.dart';
+import '../widgets/pedir_codigo.dart';
+import 'escaner_screen.dart';
+import 'iniciar_sesion_screen.dart';
+import 'seguimiento_screen.dart';
 
-/// Inicio de sesión y creación de cuenta del cliente.
-class AccesoScreen extends StatefulWidget {
+/// Pantalla de bienvenida. El camino principal es escanear el QR del comprobante: sin escribir códigos largos
+/// y sin cuenta se ve el estado de la reparación; la cuenta se crea después, con el código ya cargado.
+class AccesoScreen extends StatelessWidget {
   const AccesoScreen({super.key});
 
-  @override
-  State<AccesoScreen> createState() => _AccesoScreenState();
-}
-
-class _AccesoScreenState extends State<AccesoScreen> {
-  final _codigo = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  bool _registro = false;
-  bool _enviando = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _codigo.dispose();
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
+  void _abrir(BuildContext context, String codigo) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SeguimientoScreen(codigo: codigo)));
   }
 
-  Future<void> _enviar() async {
-    final email = _email.text.trim();
-    if (email.isEmpty || _password.text.isEmpty) {
-      setState(() => _error = 'Ingrese su correo y contraseña.');
-      return;
-    }
+  Future<void> _escanear(BuildContext context) async {
+    final codigo = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const EscanerScreen()));
+    if (codigo != null && context.mounted) _abrir(context, codigo);
+  }
 
-    String? codigo;
-    if (_registro) {
-      codigo = extraerCodigo(_codigo.text);
-      if (codigo == null) {
-        setState(() => _error = 'Ese código no es válido. Copie el código completo que recibió del taller.');
-        return;
-      }
-    }
-
-    setState(() {
-      _enviando = true;
-      _error = null;
-    });
-    final sesion = context.read<SesionProvider>();
-    try {
-      if (_registro) {
-        await sesion.registrar(codigo!, email, _password.text);
-      } else {
-        await sesion.login(email, _password.text);
-      }
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.mensaje);
-    } finally {
-      if (mounted) setState(() => _enviando = false);
-    }
+  Future<void> _escribir(BuildContext context) async {
+    final codigo = await pedirCodigo(context);
+    if (codigo != null && context.mounted) _abrir(context, codigo);
   }
 
   @override
   Widget build(BuildContext context) {
+    final texto = Theme.of(context).textTheme;
     final aviso = context.watch<SesionProvider>().aviso;
-    final mensaje = _error ?? aviso;
-    final tema = Theme.of(context);
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(16),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('MORANSOFT', textAlign: TextAlign.center, style: tema.textTheme.headlineMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    _registro ? 'Crear mi cuenta' : 'Siga la reparación de su equipo',
-                    textAlign: TextAlign.center,
-                    style: tema.textTheme.bodyMedium,
-                  ),
+                  const CabeceraMarca(),
                   const SizedBox(height: 32),
-                  if (_registro) ...[
-                    TextField(
-                      controller: _codigo,
-                      decoration: const InputDecoration(
-                        labelText: 'Código de seguimiento',
-                        helperText: 'Está en el comprobante o mensaje que le dio el taller.',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(labelText: 'Correo', border: OutlineInputBorder()),
+                  Text('Siga la reparación de su televisor', style: texto.headlineMedium, textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Escanee el código QR que recibió al dejar su equipo en el taller.',
+                    style: texto.bodyMedium,
+                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    onSubmitted: (_) => _enviar(),
-                    decoration: InputDecoration(
-                      labelText: 'Contraseña',
-                      helperText: _registro ? 'Mínimo 8 caracteres.' : null,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                  if (mensaje != null) ...[
+                  if (aviso != null) ...[
                     const SizedBox(height: 12),
-                    Text(mensaje, style: TextStyle(color: tema.colorScheme.error)),
+                    Text(aviso, textAlign: TextAlign.center, style: texto.bodyMedium!.copyWith(color: Theme.of(context).colorScheme.error)),
                   ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _enviando ? null : _enviar,
-                    child: _enviando
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(_registro ? 'Crear cuenta' : 'Ingresar'),
+                  const SizedBox(height: 32),
+                  FilledButton.icon(
+                    onPressed: () => _escanear(context),
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: const Text('Escanear QR del comprobante'),
                   ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(onPressed: () => _escribir(context), child: const Text('Escribir el código')),
+                  const SizedBox(height: 8),
                   TextButton(
-                    onPressed: _enviando
-                        ? null
-                        : () => setState(() {
-                              _registro = !_registro;
-                              _error = null;
-                            }),
-                    child: Text(_registro ? 'Ya tengo cuenta' : 'Es mi primera vez'),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const IniciarSesionScreen())),
+                    child: const Text('Ya tengo cuenta'),
                   ),
                 ],
               ),

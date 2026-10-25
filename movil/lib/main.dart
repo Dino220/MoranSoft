@@ -6,6 +6,7 @@ import 'config.dart';
 import 'screens/acceso_screen.dart';
 import 'screens/ordenes_screen.dart';
 import 'state/sesion_provider.dart';
+import 'theme/tema.dart';
 
 void main() {
   runApp(const MoransoftApp());
@@ -24,7 +25,9 @@ class MoransoftApp extends StatelessWidget {
       child: MaterialApp(
         title: 'MORANSOFT',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+        theme: construirTema(Brightness.light),
+        darkTheme: construirTema(Brightness.dark),
+        themeMode: ThemeMode.system,
         home: const _Raiz(),
       ),
     );

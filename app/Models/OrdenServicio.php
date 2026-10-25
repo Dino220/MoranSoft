@@ -98,6 +98,7 @@ class OrdenServicio extends Model
         static::creating(function (OrdenServicio $orden) {
             $orden->estado ??= self::ESTADO_RECIBIDO;
             $orden->token_seguimiento ??= (string) Str::uuid();
+            $orden->codigo_corto ??= self::generarCodigoCorto();
 
             if (empty($orden->numero)) {
                 $orden->numero = $orden->generarNumero();
@@ -118,6 +119,53 @@ class OrdenServicio extends Model
     /**
      * Número consecutivo por sucursal, por ejemplo OS-MAT-000001.
      */
+    /** Sin I, L, O ni U: no se confunden con 0 y 1 al escribirlos. */
+    public const ALFABETO_CODIGO = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+    /**
+     * Código corto de diez caracteres que acompaña al QR para quien prefiera escribirlo.
+     */
+    public static function generarCodigoCorto(): string
+    {
+        do {
+            $codigo = '';
+            for ($i = 0; $i < 10; $i++) {
+                $codigo .= self::ALFABETO_CODIGO[random_int(0, strlen(self::ALFABETO_CODIGO) - 1)];
+            }
+        } while (static::withoutGlobalScopes()->where('codigo_corto', $codigo)->exists());
+
+        return $codigo;
+    }
+
+    /**
+     * Busca una orden por el código largo (el del QR) o por el corto, sin importar mayúsculas, guiones ni espacios.
+     * No filtra por taller: el cliente no tiene sesión de personal.
+     */
+    public static function porCodigo(string $texto): ?self
+    {
+        $texto = trim($texto);
+
+        if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $texto) === 1) {
+            return static::withoutGlobalScopes()->whereNull('deleted_at')->where('token_seguimiento', strtolower($texto))->first();
+        }
+
+        $limpio = strtr(strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $texto)), ['O' => '0', 'I' => '1', 'L' => '1']);
+
+        if (strlen($limpio) !== 10) {
+            return null;
+        }
+
+        return static::withoutGlobalScopes()->whereNull('deleted_at')->where('codigo_corto', $limpio)->first();
+    }
+
+    /** El código corto para imprimir y leer: K7M2Q-9XA4B. */
+    public function codigoCortoLegible(): string
+    {
+        $codigo = (string) $this->codigo_corto;
+
+        return strlen($codigo) === 10 ? substr($codigo, 0, 5).'-'.substr($codigo, 5) : $codigo;
+    }
+
     private function generarNumero(): string
     {
         $codigo = Sucursal::withoutGlobalScopes()->findOrFail($this->sucursal_id)->codigo;

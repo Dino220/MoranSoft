@@ -27,7 +27,7 @@ class ClienteAuthController extends Controller
             'dispositivo' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $orden = OrdenServicio::withoutGlobalScopes()->where('token_seguimiento', trim($datos['codigo']))->first();
+        $orden = OrdenServicio::porCodigo($datos['codigo']);
         $cliente = $orden === null ? null : Cliente::withoutGlobalScopes()->whereNull('deleted_at')->find($orden->cliente_id);
 
         if ($cliente === null) {
