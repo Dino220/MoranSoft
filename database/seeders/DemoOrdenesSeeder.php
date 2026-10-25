@@ -62,9 +62,9 @@ class DemoOrdenesSeeder extends Seeder
             $ordenes[] = $orden->fresh();
         }
 
-        $this->command?->info('Órdenes de ejemplo creadas. Códigos de seguimiento:');
+        $this->command?->info('Órdenes de ejemplo creadas. Código corto y código largo (el del QR):');
         foreach ($ordenes as $orden) {
-            $this->command?->line("  {$orden->numero} ({$orden->estado}): {$orden->token_seguimiento}");
+            $this->command?->line("  {$orden->numero} ({$orden->estado}): {$orden->codigoCortoLegible()}  {$orden->token_seguimiento}");
         }
     }
 }
