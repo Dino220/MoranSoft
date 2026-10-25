@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AutenticarCliente;
 use App\Http\Middleware\AutenticarToken;
 use App\Http\Middleware\CuentaActiva;
 use App\Http\Middleware\EstablecerTallerActual;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'permiso' => RequierePermiso::class,
             'api.token' => AutenticarToken::class,
+            'api.cliente' => AutenticarCliente::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
