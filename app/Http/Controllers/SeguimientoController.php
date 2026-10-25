@@ -24,6 +24,16 @@ class SeguimientoController extends Controller
             return response()->json(['mensaje' => 'No encontramos una orden con ese código.'], 404);
         }
 
+        return response()->json(self::datos($orden));
+    }
+
+    /**
+     * Lo que el cliente puede ver de su orden. También lo usa la API de la cuenta del cliente.
+     *
+     * @return array<string, mixed>
+     */
+    public static function datos(OrdenServicio $orden): array
+    {
         $equipo = Equipo::withoutGlobalScopes()->withTrashed()->find($orden->equipo_id);
         $modelo = $equipo?->modelo_equipo_id === null ? null : ModeloEquipo::withoutGlobalScopes()->find($equipo->modelo_equipo_id);
         $marca = $modelo === null ? null : Marca::withoutGlobalScopes()->find($modelo->marca_id);
@@ -40,7 +50,7 @@ class SeguimientoController extends Controller
             ])
             ->values();
 
-        return response()->json([
+        return [
             'numero' => $orden->numero,
             'estado' => $orden->estado,
             'estado_texto' => OrdenServicio::ESTADOS_TEXTO[$orden->estado] ?? $orden->estado,
@@ -54,6 +64,6 @@ class SeguimientoController extends Controller
             'entregado_el' => $orden->fecha_entrega?->toIso8601String(),
             'garantia_hasta' => $orden->garantia_hasta?->toDateString(),
             'historial' => $historial,
-        ]);
+        ];
     }
 }
