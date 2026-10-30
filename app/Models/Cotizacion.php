@@ -204,7 +204,7 @@ class Cotizacion extends Model
      */
     public function recalcularTotales(): void
     {
-        $lineas = CotizacionDetalle::withoutGlobalScopes()->where('cotizacion_id', $this->id)->get();
+        $lineas = CotizacionDetalle::withoutGlobalScopes()->whereNull('deleted_at')->where('cotizacion_id', $this->id)->get();
 
         $base = round((float) $lineas->sum('subtotal'), 2);
         $ajuste = $this->montoAjusteGanancia($base);
@@ -327,6 +327,7 @@ class Cotizacion extends Model
         $minimo = 0.0;
 
         $lineas = CotizacionDetalle::withoutGlobalScopes()
+            ->whereNull('deleted_at')
             ->where('cotizacion_id', $this->id)
             ->whereNotNull('servicio_id')
             ->get();
