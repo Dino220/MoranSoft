@@ -16,7 +16,7 @@
 }
 
 @layer components {
-    .btn { @apply inline-flex min-h-[2.75rem] cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+    .btn { @apply inline-flex min-h-[2.75rem] cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none; }
     .btn-primario { @apply btn bg-acento text-white hover:bg-acento-oscuro; }
     .btn-marca { @apply btn bg-marca text-white hover:bg-marca-claro; }
     .btn-secundario { @apply btn border border-borde bg-white text-tinta hover:bg-plomo-100; }
@@ -24,10 +24,12 @@
     .btn-peligro { @apply btn bg-peligro text-white hover:opacity-90; }
     .campo { @apply block min-h-[2.75rem] w-full rounded-md border-borde bg-white text-tinta shadow-none focus:border-acento focus:ring-acento; }
     .etiqueta { @apply mb-1 block text-sm font-semibold text-tinta; }
-    .panel { @apply rounded-lg border border-borde bg-white; }
+    .panel { @apply rounded-lg border border-borde bg-white transition duration-200 hover:-translate-y-1 hover:shadow-xl; }
     .tabla { @apply w-full text-left text-sm; }
     .tabla thead th { @apply border-b border-borde bg-plomo-100 px-4 py-2 font-semibold text-plomo-600; }
     .tabla tbody td { @apply border-b border-plomo-200 px-4 py-3 align-top; }
+    .tabla tbody tr { @apply transition-transform duration-150; }
+    .tabla tbody tr:hover { @apply translate-x-1; }
     .tabla tbody tr:hover td { @apply bg-cielo-palido; }
     .tabla tbody tr:last-child td { @apply border-b-0; }
     .num { @apply text-right tabular-nums; }
@@ -75,3 +77,20 @@
     .latido { animation: latido 1.8s ease-out infinite; }
     .barras-vivas { background-size: 200% 100%; animation: barras-viaje 18s linear infinite; }
 }
+
+
+/* Interacciones al pasar el cursor */
+@layer components {
+    .tarjeta { @apply transition duration-300 hover:-translate-y-2 hover:rotate-[0.4deg] hover:shadow-2xl hover:border-cielo; }
+    .tarjeta .icono { @apply transition duration-300; }
+    .tarjeta:hover .icono { @apply scale-125 -rotate-6; }
+    .brilla { @apply relative overflow-hidden; }
+    .brilla::after { content: ""; @apply pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-white/40 transition-all duration-700; }
+    .brilla:hover::after { @apply left-[150%]; }
+    .insignia { @apply transition duration-200 hover:scale-110 hover:shadow-lg; }
+    .tv-hover { @apply transition duration-500 hover:scale-105 hover:drop-shadow-[0_0_24px_rgba(56,189,248,.6)]; }
+    .nav-item { @apply transition-all duration-200 hover:translate-x-1.5; }
+    .subraya { @apply bg-[length:0%_2px] bg-bottom bg-no-repeat transition-[background-size] duration-300 hover:bg-[length:100%_2px]; background-image: linear-gradient(currentColor, currentColor); }
+}
+@keyframes sacude { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg) scale(1.15); } 75% { transform: rotate(8deg) scale(1.15); } }
+.sacude:hover { animation: sacude .5s ease-in-out 1; }

@@ -30,31 +30,31 @@
     </section>
 
     <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="panel border-t-4 border-t-acento p-5">
+        <div class="panel tarjeta border-t-4 border-t-acento p-5">
             <div class="flex items-center justify-between">
                 <p class="text-sm font-semibold text-plomo-600">Órdenes en el taller</p>
-                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-cielo-suave text-acento"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25A2.25 2.25 0 015.25 3h13.5A2.25 2.25 0 0121 5.25z"/></svg></span>
+                <span class="icono flex h-10 w-10 items-center justify-center rounded-full bg-cielo-suave text-acento"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25A2.25 2.25 0 015.25 3h13.5A2.25 2.25 0 0121 5.25z"/></svg></span>
             </div>
             <p class="mt-2 font-display text-4xl font-semibold text-marca tabular-nums">{{ $activas }}</p>
         </div>
-        <div class="panel border-t-4 border-t-exito p-5">
+        <div class="panel tarjeta border-t-4 border-t-exito p-5">
             <div class="flex items-center justify-between">
                 <p class="text-sm font-semibold text-plomo-600">Listas para retirar</p>
-                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-exito/10 text-exito"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                <span class="icono flex h-10 w-10 items-center justify-center rounded-full bg-exito/10 text-exito"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
             </div>
             <p class="mt-2 font-display text-4xl font-semibold text-exito tabular-nums">{{ $porEstado['LISTO'] ?? 0 }}</p>
         </div>
-        <div class="panel border-t-4 border-t-alerta p-5">
+        <div class="panel tarjeta border-t-4 border-t-alerta p-5">
             <div class="flex items-center justify-between">
                 <p class="text-sm font-semibold text-plomo-600">Esperando aprobación</p>
-                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-alerta/15 text-[#8a5a00]"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                <span class="icono flex h-10 w-10 items-center justify-center rounded-full bg-alerta/15 text-[#8a5a00]"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
             </div>
             <p class="mt-2 font-display text-4xl font-semibold text-marca tabular-nums">{{ $porEstado['ESPERANDO_APROBACION'] ?? 0 }}</p>
         </div>
-        <a href="{{ route('cotizaciones.index', ['estado' => 'BORRADOR']) }}" class="panel block border-t-4 border-t-plomo-600 p-5 transition-colors hover:border-acento">
+        <a href="{{ route('cotizaciones.index', ['estado' => 'BORRADOR']) }}" class="panel tarjeta block border-t-4 border-t-plomo-600 p-5 transition-colors hover:border-acento">
             <div class="flex items-center justify-between">
                 <p class="text-sm font-semibold text-plomo-600">Cotizaciones en borrador</p>
-                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-plomo-100 text-plomo-700"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg></span>
+                <span class="icono flex h-10 w-10 items-center justify-center rounded-full bg-plomo-100 text-plomo-700"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg></span>
             </div>
             <p class="mt-2 font-display text-4xl font-semibold text-marca tabular-nums">{{ $cotizacionesBorrador }}</p>
             @if ($cotizacionesPorAutorizar > 0)

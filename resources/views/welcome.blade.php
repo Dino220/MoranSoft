@@ -54,7 +54,7 @@
                         <div class="flex gap-2">
                             <input id="codigo" name="codigo" required maxlength="14" autocomplete="off" placeholder="Código de 10 caracteres"
                                    class="campo flex-1 font-mono uppercase tracking-wider">
-                            <button class="btn-primario shrink-0 px-5">Consultar</button>
+                            <button class="btn-primario brilla shrink-0 px-5">Consultar</button>
                         </div>
                         <p class="mt-2 text-sm text-plomo-600">Lo encuentra en el comprobante de ingreso, junto al QR.</p>
                     </form>
@@ -65,7 +65,7 @@
                     <div class="anillo left-1/2 top-1/2 -ml-40 -mt-40 h-80 w-80" style="animation-delay: 1.7s"></div>
                     <div class="anillo left-1/2 top-1/2 -ml-40 -mt-40 h-80 w-80" style="animation-delay: 3.4s"></div>
 
-                    <svg viewBox="0 0 480 340" class="flota relative w-full" role="img" aria-label="Ilustración de un televisor con barras de calibración">
+                    <svg viewBox="0 0 480 340" class="flota tv-hover relative w-full" role="img" aria-label="Ilustración de un televisor con barras de calibración">
                         <rect x="16" y="16" width="448" height="256" rx="20" fill="#0C4A6E" stroke="#38BDF8" stroke-width="5"/>
                         <clipPath id="pantalla-inicio"><rect x="36" y="36" width="408" height="216" rx="8"/></clipPath>
                         <g clip-path="url(#pantalla-inicio)">
@@ -142,7 +142,7 @@
                         ['Usted decide', 'Recibe la cotización. La reparación empieza solo si usted la aprueba.'],
                         ['Retire su televisor', 'Le avisamos cuando está listo. El comprobante incluye la garantía.'],
                     ] as $paso)
-                        <li class="rounded-lg border border-plomo-600 bg-plomo-700 p-5">
+                        <li class="tarjeta rounded-lg border border-plomo-600 bg-plomo-700 p-5">
                             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-cielo-claro font-mono text-base font-semibold text-marca-oscuro">{{ $loop->iteration }}</span>
                             <h3 class="mt-4 text-lg font-semibold">{{ $paso[0] }}</h3>
                             <p class="mt-1 text-plomo-200">{{ $paso[1] }}</p>
@@ -160,7 +160,7 @@
                 </div>
                 <ul class="grid gap-3 sm:grid-cols-2">
                     @foreach (['El televisor no enciende', 'Imagen con líneas o manchas', 'Pantalla oscura o sin retroiluminación', 'Sin sonido o con ruido', 'Fallas en la placa o la fuente de poder', 'Problemas de conexión y de Smart TV'] as $falla)
-                        <li class="flex items-start gap-3 rounded-lg border border-borde bg-plomo-50 p-4">
+                        <li class="tarjeta flex items-start gap-3 rounded-lg border border-borde bg-plomo-50 p-4">
                             <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marca text-white">
                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 011.4-1.4l3.8 3.8 6.8-6.8a1 1 0 011.4 0z" clip-rule="evenodd"/></svg>
                             </span>
@@ -181,7 +181,7 @@
                         ['Garantía por escrito', 'Las condiciones van en el comprobante que usted recibe.', 'border-t-exito'],
                         ['Repuestos con trazabilidad', 'Sabemos de qué proveedor viene cada repuesto que se instala.', 'border-t-plomo-600'],
                     ] as $c)
-                        <li class="rounded-lg border border-borde border-t-4 {{ $c[2] }} bg-white p-5">
+                        <li class="tarjeta rounded-lg border border-borde border-t-4 {{ $c[2] }} bg-white p-5">
                             <h3 class="font-semibold text-marca">{{ $c[0] }}</h3>
                             <p class="mt-1 text-plomo-600">{{ $c[1] }}</p>
                         </li>
@@ -196,7 +196,7 @@
                     <h2 class="font-display text-2xl font-semibold">¿Ya dejó su televisor con nosotros?</h2>
                     <p class="mt-1 text-plomo-300">Consulte el estado con su código o escanee el QR del comprobante.</p>
                 </div>
-                <a href="#codigo" class="btn-cielo px-6">Ingresar mi código</a>
+                <a href="#codigo" class="btn-cielo brilla px-6">Ingresar mi código</a>
             </div>
         </section>
     </main>

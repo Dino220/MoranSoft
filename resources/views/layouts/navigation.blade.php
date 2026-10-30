@@ -40,12 +40,12 @@
             @php $activo = request()->routeIs($e['patron']); @endphp
             <a href="{{ route($e['ruta']) }}"
                @class([
-                   'flex min-h-[2.75rem] items-center gap-3 rounded-md border-l-4 px-3 py-2 text-sm font-semibold transition-colors',
+                   'nav-item group flex min-h-[2.75rem] items-center gap-3 rounded-md border-l-4 px-3 py-2 text-sm font-semibold transition-colors',
                    'border-cielo bg-marca text-white' => $activo,
                    'border-transparent text-plomo-600 hover:bg-plomo-100 hover:text-marca' => ! $activo,
                ])
                @if ($activo) aria-current="page" @endif>
-                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $e['icono'] }}"/></svg>
+                <svg class="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-125 group-hover:-rotate-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $e['icono'] }}"/></svg>
                 {{ $e['texto'] }}
             </a>
         @endforeach
