@@ -1,0 +1,28 @@
+<x-app-layout titulo="Órdenes de servicio">
+    <x-slot name="header">Órdenes de servicio</x-slot>
+
+    <form method="GET" class="mb-4 flex flex-wrap items-end gap-3">
+        <div>
+            <label for="q" class="etiqueta">Número de orden</label>
+            <input id="q" name="q" value="{{ $buscar }}" class="campo w-48" placeholder="Ej. OS-0001">
+        </div>
+        <div>
+            <label for="estado" class="etiqueta">Estado</label>
+            <select id="estado" name="estado" class="campo w-56">
+                <option value="">Todos</option>
+                @foreach (\App\Models\OrdenServicio::ESTADOS_TEXTO as $clave => $texto)
+                    <option value="{{ $clave }}" @selected($estado === $clave)>{{ $texto }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button class="btn-marca">Filtrar</button>
+        @if ($estado || $buscar !== '')
+            <a href="{{ route('ordenes.index') }}" class="btn-secundario">Quitar filtros</a>
+        @endif
+    </form>
+
+    <div class="panel">
+        @include('ordenes.partials.tabla')
+    </div>
+    <div class="mt-4">{{ $ordenes->links() }}</div>
+</x-app-layout>

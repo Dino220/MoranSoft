@@ -13,7 +13,7 @@
     <title>{{ $datos ? 'Orden '.$datos['numero'].' · MORANSOFT' : 'Seguimiento · MORANSOFT' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Fira+Sans:wght@400;600&display=swap">
     <style>
         :root {
             --bg: #090a0c; --surface: #121418; --border: #2a2e36; --border-strong: #646b77;
@@ -30,18 +30,18 @@
             }
         }
         * { box-sizing: border-box; }
-        body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/24px 'IBM Plex Sans', system-ui, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/24px 'Fira Sans', system-ui, sans-serif; }
         main { max-width: 480px; margin: 0 auto; padding: 24px 16px 48px; }
         .marca { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 24px; }
         .marca .logo { background: #090a0c; border-radius: 20px; padding: 16px 24px; }
         .marca img { display: block; height: 72px; width: auto; max-width: 100%; }
-        .marca span { font: 600 28px/32px 'Source Serif 4', Georgia, serif; letter-spacing: .01em; }
+        .marca span { font: 600 28px/32px 'Fira Code', ui-monospace, monospace; letter-spacing: .01em; }
         .tarjeta { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 16px; }
-        .codigo { font: 500 14px/20px 'IBM Plex Mono', ui-monospace, monospace; color: var(--ink-muted); }
-        h1 { font: 600 22px/28px 'Source Serif 4', Georgia, serif; margin: 4px 0 12px; }
-        h2 { font: 600 18px/24px 'IBM Plex Sans', system-ui, sans-serif; margin: 24px 0 16px; }
+        .codigo { font: 500 14px/20px 'Fira Code', ui-monospace, monospace; color: var(--ink-muted); }
+        h1 { font: 600 22px/28px 'Fira Code', ui-monospace, monospace; margin: 4px 0 12px; }
+        h2 { font: 600 18px/24px 'Fira Sans', system-ui, sans-serif; margin: 24px 0 16px; }
         .equipo { font-weight: 600; font-size: 18px; margin: 0 0 12px; }
-        .insignia { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid currentColor; background: var(--surface); font: 600 13px/16px 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: .04em; }
+        .insignia { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid currentColor; background: var(--surface); font: 600 13px/16px 'Fira Sans', system-ui, sans-serif; letter-spacing: .04em; }
         .insignia::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
         .e-RECIBIDO { color: var(--ink-muted); } .e-EN_DIAGNOSTICO { color: var(--accent); } .e-ESPERANDO_APROBACION { color: var(--warn); }
         .e-EN_REPARACION { color: var(--violet); } .e-LISTO, .e-ENTREGADO { color: var(--ok); } .e-CANCELADO { color: var(--danger); }
@@ -100,7 +100,7 @@
     @else
         <div class="vacio">
             <h1>No encontramos esa orden</h1>
-            <p class="codigo" style="font-family: 'IBM Plex Sans', system-ui, sans-serif">Revise que el código esté completo o escanee otra vez el QR de su comprobante.</p>
+            <p class="codigo" style="font-family: 'Fira Sans', system-ui, sans-serif">Revise que el código esté completo o escanee otra vez el QR de su comprobante.</p>
         </div>
     @endif
 </main>

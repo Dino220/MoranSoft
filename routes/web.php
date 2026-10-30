@@ -1,18 +1,56 @@
 <?php
 
 use App\Http\Controllers\ComprobanteController;
+use App\Http\Controllers\CotizacionWebController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrdenWebController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SeguimientoController;
 use App\Http\Controllers\SeguimientoWebController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::view('/', 'welcome')->name('inicio');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware('auth')->name('dashboard');
+// Formulario de la página de inicio: lleva al estado de la orden con el código corto.
+Route::get('/consultar', function (Request $request) {
+    $codigo = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $request->query('codigo')));
+
+    return $codigo === ''
+        ? redirect()->route('inicio')
+        : redirect()->route('seguimiento.publico', $codigo);
+})->middleware('throttle:30,1')->name('consultar');
+
+Route::get('/sitemap.xml', function () {
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>'
+        .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'.e(route('inicio')).'</loc></url></urlset>';
+
+    return response($xml, 200, ['Content-Type' => 'application/xml']);
+})->name('sitemap');
+
+Route::get('/dashboard', DashboardController::class)->middleware('auth')->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::middleware('permiso:ordenes.crear,ordenes.cambiar_estado')->group(function () {
+        Route::get('/ordenes', [OrdenWebController::class, 'index'])->name('ordenes.index');
+        Route::get('/ordenes/{id}', [OrdenWebController::class, 'show'])->whereNumber('id')->name('ordenes.show');
+    });
+    Route::post('/ordenes/{id}/estado', [OrdenWebController::class, 'cambiarEstado'])
+        ->whereNumber('id')->middleware('permiso:ordenes.cambiar_estado')->name('ordenes.estado');
+
+    Route::middleware('permiso:cotizacion.emitir')->prefix('cotizaciones')->name('cotizaciones.')->group(function () {
+        Route::get('/', [CotizacionWebController::class, 'index'])->name('index');
+        Route::get('/{id}', [CotizacionWebController::class, 'show'])->whereNumber('id')->name('show');
+        Route::post('/{id}/ajuste', [CotizacionWebController::class, 'ajustar'])->whereNumber('id')->name('ajustar');
+        Route::delete('/{id}/ajuste', [CotizacionWebController::class, 'quitarAjuste'])->whereNumber('id')->name('quitar-ajuste');
+        Route::post('/{id}/emitir', [CotizacionWebController::class, 'emitir'])->whereNumber('id')->name('emitir');
+        Route::post('/{id}/aprobar', [CotizacionWebController::class, 'aprobar'])->whereNumber('id')->name('aprobar');
+        Route::post('/{id}/rechazar', [CotizacionWebController::class, 'rechazar'])->whereNumber('id')->name('rechazar');
+        Route::post('/{id}/convertir', [CotizacionWebController::class, 'convertir'])->whereNumber('id')->name('convertir');
+        Route::post('/{id}/autorizar', [CotizacionWebController::class, 'autorizar'])
+            ->whereNumber('id')->middleware('permiso:cotizacion.autorizar_bajo_umbral')->name('autorizar');
+    });
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

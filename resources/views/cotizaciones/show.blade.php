@@ -1,0 +1,117 @@
+@php
+    $borrador = $cotizacion->estado === 'BORRADOR';
+    $esPropietario = auth()->user()->tienePermiso('cotizacion.autorizar_bajo_umbral');
+    $dinero = fn ($v) => '$'.number_format((float) $v, 2);
+    $sinAutorizar = $cotizacion->requiere_autorizacion && ! $cotizacion->autorizada_por_usuario_id;
+@endphp
+<x-app-layout :titulo="'Cotización '.$cotizacion->numero">
+    <x-slot name="header">Cotización {{ $cotizacion->numero }}</x-slot>
+
+    <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <div class="space-y-6">
+            <section class="panel p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="font-medium">{{ trim(($cotizacion->cliente->nombres ?? '').' '.($cotizacion->cliente->apellidos ?? '')) }}</p>
+                    <x-estado :valor="$cotizacion->estado" />
+                </div>
+                @if ($cotizacion->validez_hasta)
+                    <p class="mt-1 text-sm text-tinta-suave">Válida hasta el {{ $cotizacion->validez_hasta->format('d/m/Y') }}</p>
+                @endif
+            </section>
+
+            <section class="panel">
+                <h2 class="border-b border-borde px-5 py-3 font-semibold">Detalle</h2>
+                <div class="overflow-x-auto">
+                    <table class="tabla">
+                        <thead><tr><th scope="col">Descripción</th><th scope="col" class="num">Cant.</th><th scope="col" class="num">P. unit.</th><th scope="col" class="num">Subtotal</th></tr></thead>
+                        <tbody>
+                            @foreach ($cotizacion->detalles as $d)
+                                <tr>
+                                    <td>{{ $d->descripcion }}</td>
+                                    <td class="num">{{ rtrim(rtrim(number_format((float) $d->cantidad, 2), '0'), '.') }}</td>
+                                    <td class="num">{{ $dinero($d->precio_unitario) }}</td>
+                                    <td class="num">{{ $dinero($d->subtotal) }}</td>
+                                </tr>
+                            @endforeach
+                            @if ((float) $cotizacion->ajuste_monto > 0)
+                                <tr class="bg-acento-suave">
+                                    <td colspan="3" class="font-medium">
+                                        Ajuste de ganancia
+                                        ({{ $cotizacion->ajuste_tipo === 'PORCENTAJE' ? rtrim(rtrim(number_format((float) $cotizacion->ajuste_valor, 2), '0'), '.').'%' : 'monto fijo' }})
+                                    </td>
+                                    <td class="num font-medium">{{ $dinero($cotizacion->ajuste_monto) }}</td>
+                                </tr>
+                            @endif
+                        </tbody>
+                        <tfoot class="text-sm">
+                            <tr><td colspan="3" class="num px-4 py-1.5 text-tinta-suave">Subtotal</td><td class="num px-4 py-1.5">{{ $dinero($cotizacion->subtotal) }}</td></tr>
+                            <tr><td colspan="3" class="num px-4 py-1.5 text-tinta-suave">IVA</td><td class="num px-4 py-1.5">{{ $dinero($cotizacion->iva) }}</td></tr>
+                            <tr><td colspan="3" class="num px-4 py-2 text-base font-semibold">Total</td><td class="num px-4 py-2 text-base font-semibold">{{ $dinero($cotizacion->total) }}</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <div class="space-y-6">
+            @if ($borrador)
+                <section class="panel p-5">
+                    <h2 class="font-semibold">Ganancia</h2>
+                    <p class="mt-1 text-sm text-tinta-suave">Sume un monto fijo o un porcentaje sobre el subtotal de las líneas.</p>
+                    <form method="POST" action="{{ route('cotizaciones.ajustar', $cotizacion->id) }}" class="mt-4 space-y-3">
+                        @csrf
+                        <div>
+                            <label for="ajuste_tipo" class="etiqueta">Tipo de ajuste</label>
+                            <select id="ajuste_tipo" name="ajuste_tipo" class="campo">
+                                <option value="PORCENTAJE" @selected($cotizacion->ajuste_tipo === 'PORCENTAJE')>Porcentaje (%)</option>
+                                <option value="MONTO" @selected($cotizacion->ajuste_tipo === 'MONTO')>Monto fijo ($)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ajuste_valor" class="etiqueta">Valor</label>
+                            <input id="ajuste_valor" name="ajuste_valor" type="number" step="0.01" min="0" class="campo" value="{{ $cotizacion->ajuste_valor ?? 0 }}" required>
+                        </div>
+                        <button class="btn-marca w-full">Aplicar ajuste</button>
+                    </form>
+                    @if ($cotizacion->ajuste_tipo)
+                        <form method="POST" action="{{ route('cotizaciones.quitar-ajuste', $cotizacion->id) }}" class="mt-2">
+                            @csrf @method('DELETE')
+                            <button class="btn-secundario w-full">Quitar ajuste</button>
+                        </form>
+                    @endif
+                </section>
+
+                @if ($sinAutorizar)
+                    <section class="rounded-lg border border-alerta bg-alerta/10 p-5">
+                        <h2 class="font-semibold text-[#8a5a00]">Precio bajo el mínimo</h2>
+                        <p class="mt-1 text-sm">El subtotal ({{ $dinero($cotizacion->subtotal) }}) no cubre el costo de los servicios ({{ $dinero($cotizacion->precio_minimo) }}). El propietario debe autorizarlo antes de enviarla.</p>
+                        @if ($esPropietario)
+                            <form method="POST" action="{{ route('cotizaciones.autorizar', $cotizacion->id) }}" class="mt-3">
+                                @csrf
+                                <button class="btn-primario w-full">Autorizar este precio</button>
+                            </form>
+                        @endif
+                    </section>
+                @elseif ($cotizacion->requiere_autorizacion)
+                    <p class="rounded-lg border border-exito bg-exito/10 px-5 py-3 text-sm text-exito">Precio autorizado por el propietario.</p>
+                @endif
+            @endif
+
+            <section class="panel space-y-2 p-5">
+                <h2 class="font-semibold">Acciones</h2>
+                @if ($borrador)
+                    <form method="POST" action="{{ route('cotizaciones.emitir', $cotizacion->id) }}">@csrf
+                        <button class="btn-primario w-full" @disabled($sinAutorizar)>Enviar al cliente</button>
+                    </form>
+                @elseif ($cotizacion->estado === 'ENVIADA')
+                    <form method="POST" action="{{ route('cotizaciones.aprobar', $cotizacion->id) }}">@csrf<button class="btn-primario w-full">Registrar aprobación</button></form>
+                    <form method="POST" action="{{ route('cotizaciones.rechazar', $cotizacion->id) }}">@csrf<button class="btn-secundario w-full">Registrar rechazo</button></form>
+                @elseif ($cotizacion->estado === 'APROBADA')
+                    <form method="POST" action="{{ route('cotizaciones.convertir', $cotizacion->id) }}">@csrf<button class="btn-primario w-full">Crear orden de servicio</button></form>
+                @else
+                    <p class="text-sm text-tinta-suave">Esta cotización ya no admite cambios.</p>
+                @endif
+            </section>
+        </div>
+    </div>
+</x-app-layout>
