@@ -42,3 +42,11 @@ Pareja «Dashboard Data» de ui-ux-pro-max.
 
 ## Revisión con ui-ux-pro-max
 El sistema de diseño que genera la skill para un taller de reparación recomienda azul marino con un CTA azul sobre fondo claro (patrón «Trust & Authority»), que coincide con la paleta A. Se adoptó su tipografía Fira en todo el sistema, incluida la página pública de seguimiento. Cambios aplicados a partir de su lista de revisión: botones con cursor de mano y 44 px, foco visible, `scope="col"` en tablas, botones que se desactivan al enviar un formulario, `prefers-reduced-motion` y escala de z-index (menú 30/40, enlace de salto 50).
+
+## Revisión: más vida, menos celeste
+
+- Base de color: azul marino profundo (`marca` / `marca-oscuro`) y plomos. El celeste (`cielo`) queda solo como acento: anillos, estado activo, botón destacado y detalles.
+- Fondo de página `#F1F5F9` (plomo claro), no celeste.
+- Fondos animados (solo CSS, sin librerías): `.fondo-rejilla`, `.anillo` (ondas), `.flota` (elementos flotando), `.barrido` (banda de escaneo sobre la pantalla del TV), `.barras-vivas`, `.latido` (paso actual), `.entra` (entrada escalonada).
+- Ilustraciones en SVG propio (televisor con barras de calibración, celular con seguimiento, patrón QR decorativo). No hay fotos reales todavía: dejar espacio en `public/img` para fotos del taller.
+- Accesibilidad: toda decoración lleva `aria-hidden="true"`; con `prefers-reduced-motion` las animaciones se reducen a una sola pasada; el color nunca es el único indicador de estado.

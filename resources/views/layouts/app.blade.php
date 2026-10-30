@@ -15,7 +15,7 @@
             @include('layouts.navigation')
 
             <div class="flex min-w-0 flex-col">
-                <header class="flex items-center justify-between gap-4 border-b-4 border-cielo bg-white px-4 py-3 lg:px-8">
+                <header class="flex items-center justify-between gap-4 border-b-4 border-marca bg-white px-4 py-3 lg:px-8">
                     <div class="flex items-center gap-3">
                         <button type="button" class="btn-secundario min-w-[2.75rem] px-2 lg:hidden" @click="menu = true" aria-label="Abrir menú" :aria-expanded="menu">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>

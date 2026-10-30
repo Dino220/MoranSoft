@@ -9,7 +9,7 @@
     :focus-visible { @apply outline outline-2 outline-offset-2 outline-acento; }
 
     @media (prefers-reduced-motion: reduce) {
-        *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
     }
 
     [x-cloak] { display: none !important; }
@@ -47,4 +47,31 @@
     .barras-prueba {
         background: linear-gradient(90deg, #F0F9FF 0 14.28%, #BAE6FD 0 28.56%, #38BDF8 0 42.84%, #0EA5E9 0 57.12%, #0369A1 0 71.4%, #0C4A6E 0 85.68%, #082F49 0 100%);
     }
+}
+
+/* Movimiento: pocas piezas, lentas, y solo con transform/opacity. Se apaga con prefers-reduced-motion. */
+@keyframes deriva { to { background-position: 56px 56px; } }
+@keyframes anillo { 0% { transform: scale(.55); opacity: .55; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes barrido { from { transform: translateY(-48px); } to { transform: translateY(230px); } }
+@keyframes entrada { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, .55); } 100% { box-shadow: 0 0 0 12px rgba(14, 165, 233, 0); } }
+@keyframes barras-viaje { to { background-position: 200% 0; } }
+
+@layer components {
+    /* Rejilla de calibración que se desplaza despacio. */
+    .fondo-rejilla {
+        background-image:
+            linear-gradient(rgba(56, 189, 248, .10) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(56, 189, 248, .10) 1px, transparent 1px);
+        background-size: 56px 56px;
+        animation: deriva 14s linear infinite;
+    }
+
+    .anillo { @apply pointer-events-none absolute rounded-full border-2 border-cielo-claro/60; animation: anillo 5s ease-out infinite; }
+    .flota { animation: flota 6s ease-in-out infinite; }
+    .barrido { animation: barrido 4.5s linear infinite; }
+    .entra { animation: entrada .7s ease-out both; }
+    .latido { animation: latido 1.8s ease-out infinite; }
+    .barras-vivas { background-size: 200% 100%; animation: barras-viaje 18s linear infinite; }
 }

@@ -9,7 +9,9 @@
 <x-app-layout titulo="Panel">
     <x-slot name="header">Panel</x-slot>
 
-    <section class="relative overflow-hidden rounded-lg bg-marca p-6 text-white sm:p-8">
+    <section class="relative overflow-hidden rounded-lg bg-marca-oscuro p-6 text-white sm:p-8">
+        <div class="fondo-rejilla absolute inset-0" aria-hidden="true"></div>
+        <div class="anillo -right-10 top-1/2 h-64 w-64 -translate-y-1/2" aria-hidden="true"></div>
         <div class="relative z-10 max-w-xl">
             <h2 class="font-display text-2xl font-semibold sm:text-3xl">Hola, {{ $nombre }}</h2>
             <p class="mt-2 text-lg text-cielo-suave">
@@ -24,7 +26,7 @@
                 <a href="{{ route('cotizaciones.index') }}" class="btn border border-white/50 text-white hover:bg-white/10">Ver cotizaciones</a>
             </div>
         </div>
-        <div class="barras-prueba absolute inset-x-0 bottom-0 h-2" aria-hidden="true"></div>
+        <div class="barras-prueba barras-vivas absolute inset-x-0 bottom-0 h-2" aria-hidden="true"></div>
     </section>
 
     <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

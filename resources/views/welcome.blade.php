@@ -39,16 +39,17 @@
     </header>
 
     <main id="contenido">
-        <section class="relative overflow-hidden bg-cielo-suave">
-            <div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:py-20">
-                <div>
-                    <p class="inline-flex items-center gap-2 rounded-full bg-marca px-3 py-1 text-sm font-semibold text-white">
+        <section class="relative overflow-hidden bg-marca-oscuro text-white">
+            <div class="fondo-rejilla absolute inset-0" aria-hidden="true"></div>
+            <div class="mx-auto grid max-w-6xl gap-12 px-4 py-16 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:py-24">
+                <div class="relative">
+                    <p class="entra inline-flex items-center gap-2 rounded-full border border-cielo-claro/50 px-3 py-1 text-sm font-semibold text-cielo-claro">
                         <span class="h-2 w-2 rounded-full bg-cielo-claro"></span> Taller en Guayaquil
                     </p>
-                    <h1 class="mt-5 max-w-xl font-display text-4xl font-semibold leading-tight text-marca sm:text-5xl">Su televisor en reparación, siempre a la vista.</h1>
-                    <p class="mt-5 max-w-lg text-lg text-marca-claro">Al dejar su equipo recibe un código y un QR para ver en qué paso va, sin llamar al taller.</p>
+                    <h1 class="entra mt-5 max-w-xl font-display text-4xl font-semibold leading-tight sm:text-5xl" style="animation-delay: .1s">Su televisor en reparación, siempre a la vista.</h1>
+                    <p class="entra mt-5 max-w-lg text-lg text-plomo-300" style="animation-delay: .2s">Al dejar su equipo recibe un código y un QR para ver en qué paso va, sin llamar al taller.</p>
 
-                    <form action="{{ route('consultar') }}" method="GET" class="mt-8 max-w-md rounded-lg border-2 border-marca bg-white p-4">
+                    <form action="{{ route('consultar') }}" method="GET" class="entra mt-8 max-w-md rounded-lg bg-white p-4 text-tinta" style="animation-delay: .3s">
                         <label for="codigo" class="mb-2 block text-sm font-semibold text-marca">Ya dejé mi televisor: ver el estado</label>
                         <div class="flex gap-2">
                             <input id="codigo" name="codigo" required maxlength="14" autocomplete="off" placeholder="Código de 10 caracteres"
@@ -59,36 +60,80 @@
                     </form>
                 </div>
 
-                <div class="relative">
-                    <div class="absolute -right-3 -top-3 h-full w-full rounded-lg bg-marca" aria-hidden="true"></div>
-                    <figure class="relative rounded-lg border-2 border-marca bg-white p-6" aria-label="Ejemplo de seguimiento de una reparación">
-                        <p class="text-sm text-plomo-600">Así lo ve usted</p>
-                        <div class="mt-1 flex items-center justify-between gap-3">
-                            <p class="font-display text-xl font-semibold text-marca">Smart TV 50"</p>
-                            <span class="insignia insignia-EN_DIAGNOSTICO">En diagnóstico</span>
-                        </div>
-                        <ol class="mt-5">
-                            @foreach ([['Recibido', 'Ingresó al taller', true], ['En diagnóstico', 'El técnico revisó la falla', true], ['Esperando su aprobación', 'Le enviamos la cotización', false], ['En reparación', 'Cambio de repuesto', false], ['Listo para retirar', 'Le avisamos al instante', false]] as $paso)
-                                <li class="relative flex gap-3 pb-5 last:pb-0">
+                <div class="relative mx-auto w-full max-w-lg" aria-hidden="true">
+                    <div class="anillo left-1/2 top-1/2 -ml-40 -mt-40 h-80 w-80"></div>
+                    <div class="anillo left-1/2 top-1/2 -ml-40 -mt-40 h-80 w-80" style="animation-delay: 1.7s"></div>
+                    <div class="anillo left-1/2 top-1/2 -ml-40 -mt-40 h-80 w-80" style="animation-delay: 3.4s"></div>
+
+                    <svg viewBox="0 0 480 340" class="flota relative w-full" role="img" aria-label="Ilustración de un televisor con barras de calibración">
+                        <rect x="16" y="16" width="448" height="256" rx="20" fill="#0C4A6E" stroke="#38BDF8" stroke-width="5"/>
+                        <clipPath id="pantalla-inicio"><rect x="36" y="36" width="408" height="216" rx="8"/></clipPath>
+                        <g clip-path="url(#pantalla-inicio)">
+                            <rect x="36" y="36" width="59" height="150" fill="#F0F9FF"/><rect x="95" y="36" width="59" height="150" fill="#BAE6FD"/>
+                            <rect x="154" y="36" width="59" height="150" fill="#38BDF8"/><rect x="213" y="36" width="59" height="150" fill="#0EA5E9"/>
+                            <rect x="272" y="36" width="59" height="150" fill="#0369A1"/><rect x="331" y="36" width="59" height="150" fill="#0C4A6E"/>
+                            <rect x="390" y="36" width="54" height="150" fill="#1E293B"/>
+                            <rect x="36" y="186" width="408" height="66" fill="#CBD5E1"/>
+                            <rect x="36" y="186" width="136" height="66" fill="#334155"/>
+                            <rect x="172" y="186" width="136" height="66" fill="#F8FAFC"/>
+                            <rect class="barrido" x="36" y="36" width="408" height="44" fill="#fff" opacity=".22"/>
+                        </g>
+                        <path d="M170 272v36M310 272v36M130 312h220" stroke="#38BDF8" stroke-width="8" stroke-linecap="round"/>
+                    </svg>
+
+                    <span class="flota insignia insignia-LISTO absolute -left-2 top-6 bg-white shadow-lg" style="animation-delay: -2s">Listo para retirar</span>
+                    <span class="flota insignia insignia-EN_REPARACION absolute -right-2 bottom-24 shadow-lg" style="animation-delay: -4s">En reparación</span>
+                </div>
+            </div>
+            <div class="barras-prueba barras-vivas relative h-3" aria-hidden="true"></div>
+        </section>
+
+        <section class="bg-white">
+            <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 lg:grid-cols-2">
+                <div>
+                    <h2 class="max-w-md font-display text-3xl font-semibold text-marca">Siga cada paso desde su celular</h2>
+                    <p class="mt-4 max-w-md text-lg text-plomo-600">Escanee el QR de su comprobante o escriba el código. Verá el estado, el historial y cuándo está listo, sin instalar nada.</p>
+                    <ul class="mt-6 space-y-3">
+                        @foreach (['Aviso claro en cada cambio de estado', 'Historial con fecha y hora', 'Funciona también en la app móvil'] as $b)
+                            <li class="flex items-center gap-3 font-medium">
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marca text-white"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 011.4-1.4l3.8 3.8 6.8-6.8a1 1 0 011.4 0z" clip-rule="evenodd"/></svg></span>
+                                {{ $b }}
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <div class="relative mx-auto flex w-full max-w-md justify-center py-6">
+                    <div class="absolute inset-y-0 left-6 w-40 rounded-lg bg-plomo-800" aria-hidden="true"></div>
+                    <div class="absolute inset-y-6 right-6 w-40 rounded-lg bg-marca" aria-hidden="true"></div>
+                    <figure class="relative w-64 rounded-[2rem] border-4 border-plomo-800 bg-white p-5 shadow-2xl" aria-label="Ejemplo de seguimiento en el celular">
+                        <div class="mx-auto mb-4 h-1.5 w-16 rounded-full bg-plomo-300"></div>
+                        <p class="font-mono text-sm text-plomo-600">OS-0042</p>
+                        <p class="font-display text-lg font-semibold text-marca">Smart TV 50"</p>
+                        <ol class="mt-4">
+                            @foreach ([['Recibido', true, false], ['En diagnóstico', true, true], ['Esperando su aprobación', false, false], ['En reparación', false, false], ['Listo para retirar', false, false]] as $paso)
+                                <li class="relative flex gap-3 pb-4 last:pb-0">
                                     @unless ($loop->last)
-                                        <span class="absolute left-[11px] top-6 h-full w-0.5 {{ $paso[2] ? 'bg-acento' : 'bg-plomo-300' }}"></span>
+                                        <span class="absolute left-[9px] top-5 h-full w-0.5 {{ $paso[1] && ! $paso[2] ? 'bg-marca' : 'bg-plomo-300' }}"></span>
                                     @endunless
-                                    <span @class(['relative mt-0.5 h-6 w-6 shrink-0 rounded-full border-2', 'border-acento bg-acento' => $paso[2], 'border-plomo-300 bg-white' => ! $paso[2]])></span>
-                                    <div>
-                                        <p @class(['font-semibold', 'text-plomo-600' => ! $paso[2]])>{{ $paso[0] }}</p>
-                                        <p class="text-sm text-plomo-600">{{ $paso[1] }}</p>
-                                    </div>
+                                    <span @class(['relative mt-0.5 h-5 w-5 shrink-0 rounded-full border-2', 'border-marca bg-marca' => $paso[1] && ! $paso[2], 'border-cielo bg-cielo latido' => $paso[2], 'border-plomo-300 bg-white' => ! $paso[1]])></span>
+                                    <p @class(['text-sm font-semibold', 'text-plomo-600' => ! $paso[1]])>{{ $paso[0] }}</p>
                                 </li>
                             @endforeach
                         </ol>
+                        <div class="mt-4 grid grid-cols-7 gap-0.5 rounded bg-plomo-100 p-2" aria-hidden="true">
+                            @for ($i = 0; $i < 49; $i++)
+                                <span class="aspect-square {{ ($i * 7 + intdiv($i, 3)) % 3 === 0 || in_array($i, [0, 1, 7, 6, 5, 13, 42, 43, 35, 48, 47, 41]) ? 'bg-plomo-900' : 'bg-plomo-100' }}"></span>
+                            @endfor
+                        </div>
                     </figure>
                 </div>
             </div>
-            <div class="barras-prueba h-3" aria-hidden="true"></div>
         </section>
 
-        <section id="como-funciona" class="bg-plomo-800 text-white">
-            <div class="mx-auto max-w-6xl px-4 py-16">
+        <section id="como-funciona" class="relative overflow-hidden bg-plomo-800 text-white">
+            <div class="fondo-rejilla absolute inset-0 opacity-40" aria-hidden="true"></div>
+            <div class="relative mx-auto max-w-6xl px-4 py-16">
                 <h2 class="max-w-xl font-display text-3xl font-semibold">De la entrega al retiro, en cuatro pasos</h2>
                 <ol class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ([
@@ -116,7 +161,7 @@
                 <ul class="grid gap-3 sm:grid-cols-2">
                     @foreach (['El televisor no enciende', 'Imagen con líneas o manchas', 'Pantalla oscura o sin retroiluminación', 'Sin sonido o con ruido', 'Fallas en la placa o la fuente de poder', 'Problemas de conexión y de Smart TV'] as $falla)
                         <li class="flex items-start gap-3 rounded-lg border border-borde bg-plomo-50 p-4">
-                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cielo-suave text-acento">
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marca text-white">
                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 011.4-1.4l3.8 3.8 6.8-6.8a1 1 0 011.4 0z" clip-rule="evenodd"/></svg>
                             </span>
                             <span class="font-medium">{{ $falla }}</span>
@@ -145,11 +190,11 @@
             </div>
         </section>
 
-        <section class="bg-marca text-white">
+        <section class="bg-marca-oscuro text-white">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-12">
                 <div>
                     <h2 class="font-display text-2xl font-semibold">¿Ya dejó su televisor con nosotros?</h2>
-                    <p class="mt-1 text-cielo-suave">Consulte el estado con su código o escanee el QR del comprobante.</p>
+                    <p class="mt-1 text-plomo-300">Consulte el estado con su código o escanee el QR del comprobante.</p>
                 </div>
                 <a href="#codigo" class="btn-cielo px-6">Ingresar mi código</a>
             </div>

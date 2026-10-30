@@ -41,7 +41,7 @@
             <a href="{{ route($e['ruta']) }}"
                @class([
                    'flex min-h-[2.75rem] items-center gap-3 rounded-md border-l-4 px-3 py-2 text-sm font-semibold transition-colors',
-                   'border-acento bg-cielo-suave text-marca' => $activo,
+                   'border-cielo bg-marca text-white' => $activo,
                    'border-transparent text-plomo-600 hover:bg-plomo-100 hover:text-marca' => ! $activo,
                ])
                @if ($activo) aria-current="page" @endif>

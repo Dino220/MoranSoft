@@ -12,9 +12,9 @@ use App\Models\Sucursal;
 use App\Models\Taller;
 use App\Models\Usuario;
 use App\Services\ParametrosTaller;
-use DomainException;
 use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolSeeder;
+use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

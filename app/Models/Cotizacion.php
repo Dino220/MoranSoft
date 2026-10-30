@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
+use App\Services\ParametrosTaller;
 use Database\Factories\CotizacionFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,7 +13,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Services\ParametrosTaller;
 use Illuminate\Support\Facades\DB;
 
 #[Fillable(['taller_id', 'sucursal_id', 'cliente_id', 'equipo_id', 'validez_hasta', 'observaciones'])]
