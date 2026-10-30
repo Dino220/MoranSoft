@@ -105,6 +105,7 @@
                         <button class="btn-marca w-full">Agregar a la cotización</button>
                     </form>
                 </section>
+            @endif
 
             @if ($borrador)
                 <section class="panel p-5">
