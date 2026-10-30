@@ -26,6 +26,7 @@ class ParametrosTaller
         'cotizacion_validez_dias' => 7,
         'stock_minimo_defecto' => 2,
         'margen_servicios_porcentaje' => 30,
+        'margen_minimo_porcentaje' => 0,
     ];
 
     /**

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Services\ParametrosTaller;
 use Illuminate\Support\Facades\DB;
 
 #[Fillable(['taller_id', 'sucursal_id', 'cliente_id', 'equipo_id', 'validez_hasta', 'observaciones'])]
@@ -29,6 +30,13 @@ class Cotizacion extends Model
     public const RECHAZADA = 'RECHAZADA';
 
     public const CONVERTIDA = 'CONVERTIDA';
+
+    public const AJUSTE_MONTO = 'MONTO';
+
+    public const AJUSTE_PORCENTAJE = 'PORCENTAJE';
+
+    /** @var array<int, string> */
+    public const AJUSTES = [self::AJUSTE_MONTO, self::AJUSTE_PORCENTAJE];
 
     /**
      * The table associated with the model.
@@ -58,6 +66,12 @@ class Cotizacion extends Model
             'subtotal' => 'decimal:2',
             'iva' => 'decimal:2',
             'total' => 'decimal:2',
+            'ajuste_valor' => 'decimal:2',
+            'ajuste_monto' => 'decimal:2',
+            'precio_minimo' => 'decimal:2',
+            'requiere_autorizacion' => 'boolean',
+            'autorizacion_subtotal' => 'decimal:2',
+            'autorizada_at' => 'datetime',
         ];
     }
 
@@ -84,8 +98,17 @@ class Cotizacion extends Model
         return sprintf('COT-%s-%06d', $codigo, $consecutivo);
     }
 
+    /**
+     * @throws DomainException
+     */
     public function emitir(): void
     {
+        $this->recalcularTotales();
+
+        if ($this->requiere_autorizacion && $this->autorizada_por_usuario_id === null) {
+            throw new DomainException('El precio está por debajo del mínimo. El propietario debe autorizarlo antes de emitir la cotización.');
+        }
+
         $this->cambiarEstado(self::ENVIADA, [self::BORRADOR]);
     }
 
@@ -139,6 +162,20 @@ class Cotizacion extends Model
                 ]);
             }
 
+            // El ajuste de ganancia viaja como una línea más, para que la orden cobre lo mismo que la cotización.
+            if ((float) $this->ajuste_monto > 0) {
+                OrdenDetalle::create([
+                    'taller_id' => $this->taller_id,
+                    'orden_servicio_id' => $orden->id,
+                    'tipo' => 'otro',
+                    'descripcion' => 'Ajuste de ganancia',
+                    'cantidad' => 1,
+                    'precio_unitario' => $this->ajuste_monto,
+                    'descuento' => 0,
+                    'iva_porcentaje' => $this->ivaDelTaller(),
+                ]);
+            }
+
             $this->estado = self::CONVERTIDA;
             $this->orden_servicio_id = $orden->id;
             $this->save();
@@ -169,11 +206,161 @@ class Cotizacion extends Model
     {
         $lineas = CotizacionDetalle::withoutGlobalScopes()->where('cotizacion_id', $this->id)->get();
 
+        $base = round((float) $lineas->sum('subtotal'), 2);
+        $ajuste = $this->montoAjusteGanancia($base);
+
+        $subtotal = round($base + $ajuste, 2);
+        $iva = round((float) $lineas->sum('iva') + round($ajuste * $this->ivaDelTaller() / 100, 2), 2);
+
+        $atributos = [
+            'ajuste_monto' => $ajuste,
+            'subtotal' => $subtotal,
+            'iva' => $iva,
+            'total' => round($subtotal + $iva, 2),
+            'precio_minimo' => $this->calcularPrecioMinimo(),
+        ];
+        $atributos['requiere_autorizacion'] = $atributos['subtotal'] < $atributos['precio_minimo'];
+
+        // Si el precio cambió después de autorizarlo, la autorización ya no sirve.
+        if ($this->autorizacion_subtotal !== null && round((float) $this->autorizacion_subtotal, 2) !== $subtotal) {
+            $atributos += ['autorizada_por_usuario_id' => null, 'autorizada_at' => null, 'autorizacion_subtotal' => null];
+        }
+
+        $this->forceFill($atributos)->saveQuietly();
+    }
+
+    /**
+     * Ajusta la ganancia de una cotización en borrador: un monto fijo en dólares o un porcentaje sobre el
+     * subtotal de las líneas. El cambio queda en auditoría.
+     *
+     * @throws DomainException
+     */
+    public function ajustarGanancia(string $tipo, float $valor): void
+    {
+        $this->validarEditable();
+
+        if (! in_array($tipo, self::AJUSTES, true)) {
+            throw new DomainException('El tipo de ajuste no es válido.');
+        }
+
+        if ($valor < 0) {
+            throw new DomainException('El ajuste de ganancia no puede ser negativo.');
+        }
+
+        if ($tipo === self::AJUSTE_PORCENTAJE && $valor > 100) {
+            throw new DomainException('Un porcentaje de ganancia no puede ser mayor que 100.');
+        }
+
+        $this->ajuste_tipo = $tipo;
+        $this->ajuste_valor = round($valor, 2);
+        $this->save();
+
+        $this->recalcularTotales();
+    }
+
+    /**
+     * @throws DomainException
+     */
+    public function quitarAjusteGanancia(): void
+    {
+        $this->validarEditable();
+
+        $this->ajuste_tipo = null;
+        $this->ajuste_valor = null;
+        $this->save();
+
+        $this->recalcularTotales();
+    }
+
+    /**
+     * Monto en dólares del ajuste de ganancia sobre una base dada.
+     */
+    public function montoAjusteGanancia(float $base): float
+    {
+        if ($this->ajuste_tipo === null || $this->ajuste_valor === null) {
+            return 0.0;
+        }
+
+        $valor = (float) $this->ajuste_valor;
+
+        return $this->ajuste_tipo === self::AJUSTE_PORCENTAJE
+            ? round($base * $valor / 100, 2)
+            : round($valor, 2);
+    }
+
+    /**
+     * El propietario autoriza emitir la cotización aunque el precio esté por debajo del mínimo.
+     *
+     * @throws DomainException
+     */
+    public function autorizarPrecioBajo(Usuario $usuario): void
+    {
+        $this->validarEditable();
+
+        if (! $this->esPropietario($usuario)) {
+            throw new DomainException('Solo el propietario puede autorizar un precio por debajo del mínimo.');
+        }
+
+        $this->recalcularTotales();
+
+        if (! $this->requiere_autorizacion) {
+            throw new DomainException('La cotización no está por debajo del precio mínimo.');
+        }
+
         $this->forceFill([
-            'subtotal' => round((float) $lineas->sum('subtotal'), 2),
-            'iva' => round((float) $lineas->sum('iva'), 2),
-            'total' => round((float) $lineas->sum('total'), 2),
-        ])->saveQuietly();
+            'autorizada_por_usuario_id' => $usuario->id,
+            'autorizada_at' => now(),
+            'autorizacion_subtotal' => $this->subtotal,
+        ])->save();
+    }
+
+    /**
+     * Piso de precio: costo de los servicios de la cotización, más el margen mínimo del taller.
+     * Las líneas sin servicio no tienen costo de referencia y no entran en el cálculo.
+     */
+    public function calcularPrecioMinimo(): float
+    {
+        $sucursal = Sucursal::withoutGlobalScopes()->findOrFail($this->sucursal_id);
+        $taller = Taller::withoutGlobalScopes()->findOrFail($this->taller_id);
+        $factor = 1 + (float) (new ParametrosTaller)->obtener($taller, 'margen_minimo_porcentaje') / 100;
+
+        $minimo = 0.0;
+
+        $lineas = CotizacionDetalle::withoutGlobalScopes()
+            ->where('cotizacion_id', $this->id)
+            ->whereNotNull('servicio_id')
+            ->get();
+
+        foreach ($lineas as $linea) {
+            $servicio = Servicio::withoutGlobalScopes()->findOrFail($linea->servicio_id);
+            $costo = (float) $servicio->costear($sucursal)['costo_total'];
+
+            $minimo += (float) $linea->cantidad * $costo * $factor;
+        }
+
+        return round($minimo, 2);
+    }
+
+    private function esPropietario(Usuario $usuario): bool
+    {
+        return $usuario->rol?->nombre === Rol::PROPIETARIO && (bool) $usuario->rol?->es_sistema;
+    }
+
+    /**
+     * @throws DomainException
+     */
+    private function validarEditable(): void
+    {
+        if ($this->estado !== self::BORRADOR) {
+            throw new DomainException('Solo se puede modificar una cotización en borrador.');
+        }
+    }
+
+    private function ivaDelTaller(): float
+    {
+        $taller = Taller::withoutGlobalScopes()->findOrFail($this->taller_id);
+
+        return (float) (new ParametrosTaller)->obtener($taller, 'iva_porcentaje');
     }
 
     /**

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['taller_id', 'cotizacion_id', 'tipo', 'descripcion', 'cantidad', 'precio_unitario',
+#[Fillable(['taller_id', 'cotizacion_id', 'servicio_id', 'tipo', 'descripcion', 'cantidad', 'precio_unitario',
     'descuento', 'iva_porcentaje'])]
 class CotizacionDetalle extends Model
 {
@@ -27,6 +27,14 @@ class CotizacionDetalle extends Model
     {
         static::saved(fn (CotizacionDetalle $detalle) => $detalle->cotizacion?->recalcularTotales());
         static::deleted(fn (CotizacionDetalle $detalle) => $detalle->cotizacion?->recalcularTotales());
+    }
+
+    /**
+     * @return BelongsTo<Servicio, $this>
+     */
+    public function servicio(): BelongsTo
+    {
+        return $this->belongsTo(Servicio::class);
     }
 
     /**
