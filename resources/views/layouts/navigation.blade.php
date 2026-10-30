@@ -2,7 +2,7 @@
     $usuario = Auth::user();
     $enlaces = [
         ['ruta' => 'dashboard', 'patron' => 'dashboard', 'texto' => 'Panel', 'permisos' => null, 'icono' => 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10'],
-        ['ruta' => 'ordenes.index', 'patron' => 'ordenes.*', 'texto' => 'Órdenes de servicio', 'permisos' => ['ordenes.crear', 'ordenes.cambiar_estado'], 'icono' => 'M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01'],
+        ['ruta' => 'ordenes.index', 'patron' => 'ordenes.*', 'texto' => 'Órdenes de servicio', 'permisos' => ['ordenes.crear', 'ordenes.cambiar_estado', 'ordenes.asignar', 'mesa.operar'], 'icono' => 'M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01'],
         ['ruta' => 'cotizaciones.index', 'patron' => 'cotizaciones.*', 'texto' => 'Cotizaciones', 'permisos' => ['cotizacion.emitir'], 'icono' => 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6'],
     ];
     $visibles = array_filter($enlaces, function ($e) use ($usuario) {

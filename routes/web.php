@@ -31,15 +31,27 @@ Route::get('/sitemap.xml', function () {
 Route::get('/dashboard', DashboardController::class)->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::middleware('permiso:ordenes.crear,ordenes.cambiar_estado')->group(function () {
+    Route::middleware('permiso:ordenes.crear,ordenes.cambiar_estado,ordenes.asignar,mesa.operar')->group(function () {
         Route::get('/ordenes', [OrdenWebController::class, 'index'])->name('ordenes.index');
         Route::get('/ordenes/{id}', [OrdenWebController::class, 'show'])->whereNumber('id')->name('ordenes.show');
     });
     Route::post('/ordenes/{id}/estado', [OrdenWebController::class, 'cambiarEstado'])
         ->whereNumber('id')->middleware('permiso:ordenes.cambiar_estado')->name('ordenes.estado');
+    Route::post('/ordenes/{id}/tecnico', [OrdenWebController::class, 'asignar'])
+        ->whereNumber('id')->middleware('permiso:ordenes.asignar')->name('ordenes.asignar');
+
+    Route::middleware('permiso:mesa.operar')->group(function () {
+        Route::post('/ordenes/{id}/notas', [OrdenWebController::class, 'agregarNota'])->whereNumber('id')->name('ordenes.notas');
+        Route::post('/ordenes/{id}/sesion/iniciar', [OrdenWebController::class, 'iniciarSesion'])->whereNumber('id')->name('ordenes.sesion.iniciar');
+        Route::post('/sesion/finalizar', [OrdenWebController::class, 'finalizarSesion'])->name('sesion.finalizar');
+    });
 
     Route::middleware('permiso:cotizacion.emitir')->prefix('cotizaciones')->name('cotizaciones.')->group(function () {
         Route::get('/', [CotizacionWebController::class, 'index'])->name('index');
+        Route::get('/nueva', [CotizacionWebController::class, 'crear'])->name('crear');
+        Route::post('/', [CotizacionWebController::class, 'guardar'])->name('guardar');
+        Route::post('/{id}/lineas', [CotizacionWebController::class, 'agregarLinea'])->whereNumber('id')->name('lineas.agregar');
+        Route::delete('/{id}/lineas/{lineaId}', [CotizacionWebController::class, 'quitarLinea'])->whereNumber(['id', 'lineaId'])->name('lineas.quitar');
         Route::get('/{id}', [CotizacionWebController::class, 'show'])->whereNumber('id')->name('show');
         Route::post('/{id}/ajuste', [CotizacionWebController::class, 'ajustar'])->whereNumber('id')->name('ajustar');
         Route::delete('/{id}/ajuste', [CotizacionWebController::class, 'quitarAjuste'])->whereNumber('id')->name('quitar-ajuste');

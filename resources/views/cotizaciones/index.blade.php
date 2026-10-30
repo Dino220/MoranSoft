@@ -1,5 +1,8 @@
 <x-app-layout titulo="Cotizaciones">
     <x-slot name="header">Cotizaciones</x-slot>
+    <x-slot name="acciones">
+        <a href="{{ route('cotizaciones.crear') }}" class="btn-primario">Nueva cotización</a>
+    </x-slot>
 
     <form method="GET" class="mb-4 flex flex-wrap items-end gap-3">
         <div>

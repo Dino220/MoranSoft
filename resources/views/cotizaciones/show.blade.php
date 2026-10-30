@@ -23,7 +23,7 @@
                 <h2 class="border-b border-borde px-5 py-3 font-semibold">Detalle</h2>
                 <div class="overflow-x-auto">
                     <table class="tabla">
-                        <thead><tr><th scope="col">Descripción</th><th scope="col" class="num">Cant.</th><th scope="col" class="num">P. unit.</th><th scope="col" class="num">Subtotal</th></tr></thead>
+                        <thead><tr><th scope="col">Descripción</th><th scope="col" class="num">Cant.</th><th scope="col" class="num">P. unit.</th><th scope="col" class="num">Subtotal</th>@if ($borrador)<th scope="col"><span class="sr-only">Quitar</span></th>@endif</tr></thead>
                         <tbody>
                             @foreach ($cotizacion->detalles as $d)
                                 <tr>
@@ -31,8 +31,19 @@
                                     <td class="num">{{ rtrim(rtrim(number_format((float) $d->cantidad, 2), '0'), '.') }}</td>
                                     <td class="num">{{ $dinero($d->precio_unitario) }}</td>
                                     <td class="num">{{ $dinero($d->subtotal) }}</td>
+                                    @if ($borrador)
+                                        <td class="num">
+                                            <form method="POST" action="{{ route('cotizaciones.lineas.quitar', [$cotizacion->id, $d->id]) }}">
+                                                @csrf @method('DELETE')
+                                                <button class="text-sm font-semibold text-peligro hover:underline" aria-label="Quitar {{ $d->descripcion }}">Quitar</button>
+                                            </form>
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
+                            @if ($cotizacion->detalles->isEmpty())
+                                <tr><td colspan="5" class="py-8 text-center text-plomo-600">Aún no hay líneas. Agregue un servicio o un repuesto.</td></tr>
+                            @endif
                             @if ((float) $cotizacion->ajuste_monto > 0)
                                 <tr class="bg-acento-suave">
                                     <td colspan="3" class="font-medium">
@@ -54,6 +65,47 @@
         </div>
 
         <div class="space-y-6">
+            @if ($borrador)
+                <section class="panel p-5">
+                    <h2 class="font-semibold">Agregar línea</h2>
+                    <form method="POST" action="{{ route('cotizaciones.lineas.agregar', $cotizacion->id) }}" class="mt-3 space-y-3">
+                        @csrf
+                        <div>
+                            <label for="servicio_id" class="etiqueta">Servicio del taller</label>
+                            <select id="servicio_id" name="servicio_id" class="campo">
+                                <option value="">Ninguno (línea manual)</option>
+                                @foreach ($servicios as $sv)
+                                    <option value="{{ $sv->id }}">{{ $sv->nombre }}</option>
+                                @endforeach
+                            </select>
+                            <p class="mt-1 text-sm text-plomo-600">Con un servicio, el precio sugerido sale del costeo.</p>
+                        </div>
+                        <div>
+                            <label for="tipo" class="etiqueta">Tipo</label>
+                            <select id="tipo" name="tipo" class="campo">
+                                <option value="repuesto">Repuesto</option>
+                                <option value="mano_obra">Mano de obra</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="descripcion" class="etiqueta">Descripción (línea manual)</label>
+                            <input id="descripcion" name="descripcion" class="campo" maxlength="255" value="{{ old('descripcion') }}">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="cantidad" class="etiqueta">Cantidad</label>
+                                <input id="cantidad" name="cantidad" type="number" step="0.01" min="0.01" value="1" class="campo" required>
+                            </div>
+                            <div>
+                                <label for="precio_unitario" class="etiqueta">Precio unitario</label>
+                                <input id="precio_unitario" name="precio_unitario" type="number" step="0.01" min="0" class="campo" value="{{ old('precio_unitario') }}">
+                            </div>
+                        </div>
+                        <button class="btn-marca w-full">Agregar a la cotización</button>
+                    </form>
+                </section>
+
             @if ($borrador)
                 <section class="panel p-5">
                     <h2 class="font-semibold">Ganancia</h2>

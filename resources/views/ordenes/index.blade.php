@@ -15,8 +15,12 @@
                 @endforeach
             </select>
         </div>
+        <label for="mias" class="flex min-h-[2.75rem] items-center gap-2 text-sm font-semibold">
+            <input id="mias" type="checkbox" name="mias" value="1" @checked($mias) @disabled($obligadoAMias) class="rounded border-borde text-acento focus:ring-acento">
+            Solo mis órdenes
+        </label>
         <button class="btn-marca">Filtrar</button>
-        @if ($estado || $buscar !== '')
+        @if ($estado || $buscar !== '' || ($mias && ! $obligadoAMias))
             <a href="{{ route('ordenes.index') }}" class="btn-secundario">Quitar filtros</a>
         @endif
     </form>

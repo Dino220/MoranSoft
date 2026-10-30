@@ -72,6 +72,89 @@
             @endif
 
             <section class="panel p-5">
+                <h2 class="font-semibold">Técnico y tiempo de trabajo</h2>
+                <p class="mt-2 text-sm">
+                    @if ($tecnico)
+                        Asignado a <b>{{ trim($tecnico->nombres.' '.$tecnico->apellidos) }}</b>
+                    @else
+                        <span class="text-plomo-600">Todavía no tiene técnico asignado.</span>
+                    @endif
+                </p>
+
+                @if ($tecnicos->isNotEmpty())
+                    <form method="POST" action="{{ route('ordenes.asignar', $orden->id) }}" class="mt-3 space-y-2">
+                        @csrf
+                        <label for="tecnico_id" class="etiqueta">{{ $tecnico ? 'Cambiar de técnico' : 'Asignar técnico' }}</label>
+                        <select id="tecnico_id" name="tecnico_id" class="campo" required>
+                            @foreach ($tecnicos as $t)
+                                <option value="{{ $t->id }}" @selected($tecnico && $tecnico->id === $t->id)>{{ trim($t->nombres.' '.$t->apellidos) }}</option>
+                            @endforeach
+                        </select>
+                        <button class="btn-secundario w-full">Guardar técnico</button>
+                    </form>
+                @endif
+
+                @if (auth()->user()->tienePermiso('mesa.operar'))
+                    <div class="mt-4 border-t border-plomo-200 pt-4">
+                        @if ($sesionEnEstaOrden)
+                            <p class="rounded-md border border-cielo bg-cielo-suave px-3 py-2 text-sm font-semibold text-marca">Trabajando desde las {{ $sesionAbierta->inicio->timezone(config('app.timezone'))->format('H:i') }}</p>
+                            <form method="POST" action="{{ route('sesion.finalizar') }}" class="mt-3">
+                                @csrf
+                                <button class="btn-peligro w-full">Terminar de trabajar</button>
+                            </form>
+                        @elseif ($sesionAbierta)
+                            <p class="text-sm text-plomo-600">Tiene un trabajo en curso en otra orden. Termínelo para empezar este.</p>
+                        @elseif ($puedeTrabajar)
+                            <form method="POST" action="{{ route('ordenes.sesion.iniciar', $orden->id) }}">
+                                @csrf
+                                <button class="btn-primario w-full">Empezar a trabajar</button>
+                            </form>
+                        @else
+                            <p class="text-sm text-plomo-600">Se puede trabajar cuando la orden está en diagnóstico o en reparación.</p>
+                        @endif
+
+                        <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
+                            <div><dt class="text-plomo-600">Tiempo registrado</dt><dd class="font-display font-semibold tabular-nums">{{ intdiv($minutosTrabajados, 60) }} h {{ $minutosTrabajados % 60 }} min</dd></div>
+                            <div><dt class="text-plomo-600">Mano de obra</dt><dd class="font-display font-semibold tabular-nums">${{ number_format($manoDeObra, 2) }}</dd></div>
+                        </dl>
+                    </div>
+                @endif
+            </section>
+
+            <section class="panel p-5">
+                <h2 class="font-semibold">Notas</h2>
+                @if (auth()->user()->tienePermiso('mesa.operar'))
+                    <form method="POST" action="{{ route('ordenes.notas', $orden->id) }}" class="mt-3 space-y-2">
+                        @csrf
+                        <div>
+                            <label for="tipo" class="etiqueta">Tipo de nota</label>
+                            <select id="tipo" name="tipo" class="campo">
+                                @foreach ($tiposNota as $clave => $texto)
+                                    <option value="{{ $clave }}">{{ $texto }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="texto" class="etiqueta">Nota</label>
+                            <textarea id="texto" name="texto" rows="3" required maxlength="2000" class="campo"></textarea>
+                        </div>
+                        <button class="btn-marca w-full">Guardar nota</button>
+                    </form>
+                @endif
+
+                <ul class="mt-4 space-y-3">
+                    @forelse ($orden->notas->sortByDesc('id') as $n)
+                        <li class="rounded-md border border-plomo-200 bg-plomo-50 p-3 text-sm">
+                            <p class="text-xs font-semibold text-plomo-600">{{ $tiposNota[$n->tipo] ?? $n->tipo }} · {{ trim(($n->usuario->nombres ?? '').' '.($n->usuario->apellidos ?? '')) }} · {{ $n->created_at?->format('d/m/Y H:i') }}</p>
+                            <p class="mt-1 whitespace-pre-line">{{ $n->texto }}</p>
+                        </li>
+                    @empty
+                        <li class="text-sm text-plomo-600">Aún no hay notas en esta orden.</li>
+                    @endforelse
+                </ul>
+            </section>
+
+            <section class="panel p-5">
                 <h2 class="font-semibold">Historial</h2>
                 <ol class="mt-4 space-y-4">
                     @foreach ($orden->historial->sortByDesc('fecha') as $h)
