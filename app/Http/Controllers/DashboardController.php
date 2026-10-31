@@ -4,11 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Cotizacion;
 use App\Models\InventarioSucursal;
-use App\Models\OrdenDetalleLote;
 use App\Models\OrdenServicio;
 use App\Models\Pago;
-use App\Models\SesionTrabajo;
 use App\Models\Usuario;
+use App\Services\CierresDeTrabajo;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -63,35 +62,7 @@ class DashboardController extends Controller
             ->reverse()
             ->values();
 
-        if ($ordenes->isEmpty()) {
-            return collect();
-        }
-
-        $ids = $ordenes->pluck('id')->all();
-
-        $repuestos = OrdenDetalleLote::withoutGlobalScopes()
-            ->join('orden_detalles', 'orden_detalles.id', '=', 'orden_detalle_lotes.orden_detalle_id')
-            ->where('orden_detalle_lotes.taller_id', $tallerId)
-            ->whereNull('orden_detalles.deleted_at')
-            ->whereIn('orden_detalles.orden_servicio_id', $ids)
-            ->selectRaw('orden_detalles.orden_servicio_id as orden_id, sum(orden_detalle_lotes.cantidad * orden_detalle_lotes.costo_unitario) as costo')
-            ->groupBy('orden_detalles.orden_servicio_id')
-            ->pluck('costo', 'orden_id');
-
-        $manoObra = SesionTrabajo::withoutGlobalScopes()
-            ->where('taller_id', $tallerId)
-            ->whereIn('orden_servicio_id', $ids)
-            ->whereNotNull('fin')
-            ->selectRaw('orden_servicio_id, sum(costo_mano_obra) as costo')
-            ->groupBy('orden_servicio_id')
-            ->pluck('costo', 'orden_servicio_id');
-
-        return $ordenes->map(fn (OrdenServicio $orden) => [
-            'orden' => $orden,
-            'cotizado' => round((float) $orden->cotizacion->total, 2),
-            'final' => round((float) $orden->total, 2),
-            'costo' => round((float) ($repuestos[$orden->id] ?? 0) + (float) ($manoObra[$orden->id] ?? 0), 2),
-        ]);
+        return app(CierresDeTrabajo::class)->comparar($ordenes, $tallerId);
     }
 
     /**

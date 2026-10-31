@@ -5,6 +5,7 @@
         ['ruta' => 'mesa.index', 'patron' => 'mesa.*', 'texto' => 'Mesa de trabajo', 'permisos' => ['mesa.operar'], 'icono' => 'M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63M2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26'],
         ['ruta' => 'ordenes.index', 'patron' => 'ordenes.*', 'texto' => 'Órdenes de servicio', 'permisos' => ['ordenes.crear', 'ordenes.cambiar_estado', 'ordenes.asignar', 'mesa.operar'], 'icono' => 'M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01'],
         ['ruta' => 'cotizaciones.index', 'patron' => 'cotizaciones.*', 'texto' => 'Cotizaciones', 'permisos' => ['cotizacion.emitir'], 'icono' => 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6'],
+        ['ruta' => 'reportes.index', 'patron' => 'reportes.*', 'texto' => 'Reportes', 'permisos' => ['reportes.ver'], 'icono' => 'M4 20h16M7 16V9M12 16V5M17 16v-4'],
         ['ruta' => 'inventario.index', 'patron' => 'inventario.*', 'texto' => 'Inventario', 'permisos' => ['inventario.ver'], 'icono' => 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'],
     ];
     $visibles = array_filter($enlaces, function ($e) use ($usuario) {

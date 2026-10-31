@@ -5,6 +5,7 @@ use App\Http\Controllers\CotizacionWebController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventarioWebController;
 use App\Http\Controllers\MesaTrabajoController;
+use App\Http\Controllers\ReporteWebController;
 use App\Http\Controllers\OrdenWebController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SeguimientoController;
@@ -49,6 +50,11 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/mesa', MesaTrabajoController::class)->middleware('permiso:mesa.operar')->name('mesa.index');
+
+    Route::middleware('permiso:reportes.ver')->prefix('reportes')->name('reportes.')->group(function () {
+        Route::get('/', [ReporteWebController::class, 'index'])->name('index');
+        Route::get('/cierres.csv', [ReporteWebController::class, 'cierresCsv'])->name('cierres-csv');
+    });
 
     Route::get('/inventario', [InventarioWebController::class, 'index'])
         ->middleware('permiso:inventario.ver')->name('inventario.index');
