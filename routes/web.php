@@ -1,15 +1,17 @@
 <?php
 
+use App\Http\Controllers\CompraWebController;
 use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\CotizacionWebController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventarioWebController;
 use App\Http\Controllers\MesaTrabajoController;
-use App\Http\Controllers\ReporteWebController;
 use App\Http\Controllers\OrdenWebController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReporteWebController;
 use App\Http\Controllers\SeguimientoController;
 use App\Http\Controllers\SeguimientoWebController;
+use App\Http\Controllers\UsuarioWebController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +56,19 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permiso:reportes.ver')->prefix('reportes')->name('reportes.')->group(function () {
         Route::get('/', [ReporteWebController::class, 'index'])->name('index');
         Route::get('/cierres.csv', [ReporteWebController::class, 'cierresCsv'])->name('cierres-csv');
+    });
+
+    Route::middleware('permiso:compras.registrar')->prefix('compras')->name('compras.')->group(function () {
+        Route::get('/', [CompraWebController::class, 'index'])->name('index');
+        Route::get('/{id}', [CompraWebController::class, 'show'])->whereNumber('id')->name('show');
+        Route::post('/{id}/recibir', [CompraWebController::class, 'recibir'])->whereNumber('id')->name('recibir');
+        Route::post('/{id}/anular', [CompraWebController::class, 'anular'])->whereNumber('id')->name('anular');
+    });
+
+    Route::middleware('permiso:usuarios.gestionar')->prefix('usuarios')->name('usuarios.')->group(function () {
+        Route::get('/', [UsuarioWebController::class, 'index'])->name('index');
+        Route::post('/{id}/desbloquear', [UsuarioWebController::class, 'desbloquear'])->whereNumber('id')->name('desbloquear');
+        Route::post('/{id}/activo', [UsuarioWebController::class, 'alternarActivo'])->whereNumber('id')->name('activo');
     });
 
     Route::get('/inventario', [InventarioWebController::class, 'index'])
