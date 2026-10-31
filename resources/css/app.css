@@ -94,3 +94,7 @@
 }
 @keyframes sacude { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg) scale(1.15); } 75% { transform: rotate(8deg) scale(1.15); } }
 .sacude:hover { animation: sacude .5s ease-in-out 1; }
+
+.js [data-revela] { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.js [data-revela].visto { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js [data-revela] { opacity: 1; transform: none; } }

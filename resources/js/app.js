@@ -31,3 +31,15 @@ window.addEventListener('pageshow', (evento) => {
         });
     }
 });
+
+// Aparición suave al hacer scroll
+try {
+    const items = document.querySelectorAll('[data-revela]');
+    if ('IntersectionObserver' in window && items.length) {
+        document.documentElement.classList.add('js');
+        const obs = new IntersectionObserver((es) => es.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); }
+        }), { threshold: 0.12 });
+        items.forEach((el) => obs.observe(el));
+    }
+} catch (e) { /* sin animación de scroll */ }
