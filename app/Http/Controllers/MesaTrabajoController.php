@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\OrdenServicio;
+use App\Models\SesionTrabajo;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+
+class MesaTrabajoController extends Controller
+{
+    /** Columnas del tablero, en el orden en que avanza una reparación. */
+    public const COLUMNAS = [
+        OrdenServicio::ESTADO_RECIBIDO,
+        OrdenServicio::ESTADO_EN_DIAGNOSTICO,
+        OrdenServicio::ESTADO_ESPERANDO_APROBACION,
+        OrdenServicio::ESTADO_EN_REPARACION,
+        OrdenServicio::ESTADO_LISTO,
+    ];
+
+    public function __invoke(Request $request): View
+    {
+        $usuario = $request->user();
+        $soloMias = $request->boolean('mias')
+            || (! $usuario->tienePermiso('ordenes.asignar') && ! $usuario->tienePermiso('ordenes.crear'));
+
+        $ordenes = OrdenServicio::query()
+            ->with(['cliente', 'equipo.modelo.marca'])
+            ->whereIn('estado', self::COLUMNAS)
+            ->when($soloMias, fn ($q) => $q->where('tecnico_id', $usuario->id))
+            ->get()
+            ->sortBy([
+                fn ($a, $b) => ($b->prioridad === 'urgente') <=> ($a->prioridad === 'urgente'),
+                fn ($a, $b) => $a->id <=> $b->id,
+            ])
+            ->groupBy('estado');
+
+        $sesion = SesionTrabajo::abiertaDe($usuario);
+        $sesion?->load('orden');
+
+        $hoy = SesionTrabajo::query()
+            ->where('tecnico_id', $usuario->id)
+            ->where('inicio', '>=', now()->startOfDay())
+            ->get();
+        $minutosHoy = (int) $hoy->whereNotNull('fin')->sum('minutos')
+            + ($sesion ? (int) $sesion->inicio->diffInMinutes(now()) : 0);
+
+        return view('mesa.index', [
+            'columnas' => self::COLUMNAS,
+            'ordenes' => $ordenes,
+            'soloMias' => $soloMias,
+            'puedeElegir' => $usuario->tienePermiso('ordenes.asignar') || $usuario->tienePermiso('ordenes.crear'),
+            'sesion' => $sesion,
+            'segundosSesion' => $sesion ? max(0, (int) $sesion->inicio->diffInSeconds(now())) : 0,
+            'minutosHoy' => $minutosHoy,
+            'sesionesHoy' => $hoy->count(),
+            'urgentes' => $ordenes->flatten()->where('prioridad', 'urgente')->count(),
+            'mias' => OrdenServicio::query()
+                ->where('tecnico_id', $usuario->id)
+                ->whereIn('estado', [OrdenServicio::ESTADO_EN_DIAGNOSTICO, OrdenServicio::ESTADO_EN_REPARACION])
+                ->count(),
+        ]);
+    }
+}

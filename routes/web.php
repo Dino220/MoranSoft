@@ -4,6 +4,7 @@ use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\CotizacionWebController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventarioWebController;
+use App\Http\Controllers\MesaTrabajoController;
 use App\Http\Controllers\OrdenWebController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SeguimientoController;
@@ -46,6 +47,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/ordenes/{id}/sesion/iniciar', [OrdenWebController::class, 'iniciarSesion'])->whereNumber('id')->name('ordenes.sesion.iniciar');
         Route::post('/sesion/finalizar', [OrdenWebController::class, 'finalizarSesion'])->name('sesion.finalizar');
     });
+
+    Route::get('/mesa', MesaTrabajoController::class)->middleware('permiso:mesa.operar')->name('mesa.index');
 
     Route::get('/inventario', [InventarioWebController::class, 'index'])
         ->middleware('permiso:inventario.ver')->name('inventario.index');
