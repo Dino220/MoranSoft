@@ -98,3 +98,10 @@
 .js [data-revela] { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
 .js [data-revela].visto { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js [data-revela] { opacity: 1; transform: none; } }
+
+@keyframes crece { from { transform: scaleX(0); } }
+@keyframes crece-v { from { transform: scaleY(0); } }
+@keyframes crece-aro { from { stroke-dasharray: 0 100; } }
+.crece { transform-origin: left; animation: crece .9s cubic-bezier(.2,.7,.2,1) both; }
+.crece-v { transform-origin: bottom; animation: crece-v .9s cubic-bezier(.2,.7,.2,1) both; }
+.crece-aro { animation: crece-aro 1.2s ease-out both; }

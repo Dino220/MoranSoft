@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -355,6 +356,16 @@ class OrdenServicio extends Model
             ->sum('minutos');
 
         return round($minutos / 60, 2);
+    }
+
+    /**
+     * Cotización de la que nació esta orden, si la hay.
+     *
+     * @return HasOne<Cotizacion, $this>
+     */
+    public function cotizacion(): HasOne
+    {
+        return $this->hasOne(Cotizacion::class, 'orden_servicio_id');
     }
 
     /**
