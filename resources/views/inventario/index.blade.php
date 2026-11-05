@@ -9,6 +9,7 @@
     <x-slot name="header">Inventario</x-slot>
     @if (auth()->user()->tienePermiso('compras.registrar'))
         <x-slot name="acciones">
+            <a href="{{ route('inventario.movimientos') }}" class="btn-secundario">Movimientos</a>
             <a href="{{ route('productos.create') }}" class="btn-secundario">Nuevo producto</a>
             <a href="{{ route('compras.create') }}" class="btn-primario brilla">Registrar compra</a>
         </x-slot>

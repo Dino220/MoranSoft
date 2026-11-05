@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FiltraPorSucursal;
+use App\Models\AmpliacionOrden;
 use App\Models\Cotizacion;
 use App\Models\InventarioSucursal;
 use App\Models\OrdenServicio;
 use App\Models\Pago;
+use App\Models\SolicitudInsumo;
 use App\Models\Taller;
 use App\Models\Usuario;
 use App\Services\CierresDeTrabajo;
@@ -49,6 +51,10 @@ class DashboardController extends Controller
             'semanas' => $this->ingresosPorSemana($sucursalId),
             'carga' => $this->cargaPorTecnico($sucursalId),
             'aprobacion' => $this->aprobacion($sucursalId),
+            'porAprobar' => $usuario->tienePermiso('servicios.gestionar') ? [
+                'insumos' => SolicitudInsumo::where('estado', SolicitudInsumo::PENDIENTE)->count(),
+                'ampliaciones' => AmpliacionOrden::where('estado', AmpliacionOrden::PENDIENTE)->count(),
+            ] : null,
             'sinActualizar' => $usuario->tienePermiso('ordenes.asignar') ? $this->ordenesSinActualizar($usuario->taller_id, $sucursalId) : null,
             'stockBajo' => $usuario->tienePermiso('inventario.ver')
                 ? InventarioSucursal::whereColumn('stock', '<=', 'stock_minimo')->tap($enSucursal)->count()

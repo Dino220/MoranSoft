@@ -6,6 +6,7 @@ use App\Models\InsumoBase;
 use App\Models\OrdenServicio;
 use App\Models\Producto;
 use App\Models\SolicitudInsumo;
+use App\Services\UsoInsumosBase;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,20 @@ class SolicitudInsumoWebController extends Controller
         ]);
 
         return back()->with('exito', 'Solicitud enviada al propietario. Mientras tanto, siga con la cantidad definida.');
+    }
+
+    /**
+     * El técnico registra el consumo de los insumos base de la orden, con las cantidades definidas.
+     */
+    public function registrarUso(Request $request, int $id, UsoInsumosBase $uso): RedirectResponse
+    {
+        try {
+            $cantidad = $uso->registrar(OrdenServicio::findOrFail($id), $request->user());
+        } catch (DomainException $e) {
+            return back()->withErrors(['accion' => $e->getMessage()]);
+        }
+
+        return back()->with('exito', 'Se registró el uso de '.$cantidad.' insumo(s) base y se descontaron del inventario.');
     }
 
     public function aprobar(Request $request, int $id): RedirectResponse

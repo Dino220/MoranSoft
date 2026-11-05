@@ -168,6 +168,16 @@
         @endif
     </div>
 
+    @if ($porAprobar !== null && ($porAprobar['insumos'] + $porAprobar['ampliaciones']) > 0)
+        <section class="panel panel-quieto mb-6 border-alerta p-5">
+            <h2 class="font-semibold text-[#8a5a00]">⏳ Esperan su aprobación</h2>
+            <ul class="mt-2 space-y-1 text-sm">
+                @if ($porAprobar['insumos'] > 0)<li>{{ $porAprobar['insumos'] }} cambio(s) de insumos pedidos por técnicos — <a href="{{ route('insumos-base.index') }}" class="font-semibold text-acento-oscuro hover:underline">revisar</a></li>@endif
+                @if ($porAprobar['ampliaciones'] > 0)<li>{{ $porAprobar['ampliaciones'] }} trabajo(s) adicional(es) propuestos — ábralos desde la orden correspondiente en <a href="{{ route('ordenes.index') }}" class="font-semibold text-acento-oscuro hover:underline">Órdenes</a></li>@endif
+            </ul>
+        </section>
+    @endif
+
     @if ($sinActualizar !== null && $sinActualizar['ordenes']->isNotEmpty())
         <section class="panel panel-quieto mb-6 border-alerta p-5">
             <h2 class="font-semibold text-[#8a5a00]">⚠ Órdenes sin actualizar hace más de {{ $sinActualizar['horas'] }} horas</h2>

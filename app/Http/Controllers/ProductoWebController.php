@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CategoriaProducto;
 use App\Models\InventarioLote;
 use App\Models\InventarioSucursal;
 use App\Models\Producto;
@@ -41,7 +42,7 @@ class ProductoWebController extends Controller
     {
         $iva = (float) $parametros->obtener(Taller::findOrFail($request->user()->taller_id), 'iva_porcentaje');
 
-        return view('productos.form', ['producto' => null, 'ivaPorDefecto' => $iva, 'volver' => $request->query('volver')]);
+        return view('productos.form', ['producto' => null, 'ivaPorDefecto' => $iva, 'volver' => $request->query('volver'), 'categorias' => CategoriaProducto::orderBy('nombre')->get()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -55,7 +56,7 @@ class ProductoWebController extends Controller
 
     public function edit(int $id): View
     {
-        return view('productos.form', ['producto' => Producto::findOrFail($id), 'ivaPorDefecto' => 0.0, 'volver' => null]);
+        return view('productos.form', ['producto' => Producto::findOrFail($id), 'ivaPorDefecto' => 0.0, 'volver' => null, 'categorias' => CategoriaProducto::orderBy('nombre')->get()]);
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -71,9 +72,18 @@ class ProductoWebController extends Controller
      */
     private function validar(Request $request, ?Producto $producto): array
     {
-        $request->merge(['codigo' => strtoupper(trim((string) $request->input('codigo')))]);
+        $codigo = strtoupper(trim((string) $request->input('codigo')));
+
+        // Sin código y con una categoría que tiene prefijo, el código se genera solo (ej.: REP-001).
+        if ($codigo === '' && $producto === null && $request->filled('categoria_id')) {
+            $categoria = CategoriaProducto::find($request->input('categoria_id'));
+            $codigo = $categoria?->prefijo ? $this->siguienteCodigo($categoria, (int) $request->user()->taller_id) : '';
+        }
+
+        $request->merge(['codigo' => $codigo]);
 
         $datos = $request->validate([
+            'categoria_id' => ['nullable', 'integer', Rule::exists('categorias_producto', 'id')->where('taller_id', $request->user()->taller_id)],
             'codigo' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('productos', 'codigo')->where('taller_id', $request->user()->taller_id)->ignore($producto?->id)],
             'nombre' => ['required', 'string', 'max:150'],
             'descripcion' => ['nullable', 'string', 'max:1000'],
@@ -81,6 +91,7 @@ class ProductoWebController extends Controller
             'precio_venta' => ['required', 'numeric', 'min:0', 'max:1000000'],
             'iva_porcentaje' => ['required', 'numeric', 'min:0', 'max:100'],
         ], [
+            'codigo.required' => 'Escriba un código, o elija una categoría con prefijo para que se genere solo.',
             'codigo.unique' => 'Ya existe un producto con ese código.',
             'codigo.alpha_dash' => 'El código solo puede tener letras, números y guiones.',
         ]);
@@ -89,5 +100,15 @@ class ProductoWebController extends Controller
         $datos['activo'] = $request->boolean('activo', true);
 
         return $datos;
+    }
+
+    private function siguienteCodigo(CategoriaProducto $categoria, int $tallerId): string
+    {
+        $prefijo = $categoria->prefijo.'-';
+        $existentes = Producto::withTrashed()->withoutGlobalScopes()->where('taller_id', $tallerId)->where('codigo', 'like', $prefijo.'%')->pluck('codigo');
+
+        $maximo = $existentes->map(fn (string $c) => (int) substr($c, strlen($prefijo)))->max() ?? 0;
+
+        return $prefijo.str_pad((string) ($maximo + 1), 3, '0', STR_PAD_LEFT);
     }
 }

@@ -69,4 +69,48 @@
             </table>
         </div>
     </section>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-3">
+        <section class="panel p-5">
+            <h2 class="font-semibold">Tiempo promedio de reparación</h2>
+            @if ($tiempoPromedio['dias'] !== null)
+                <p class="mt-2 font-display text-3xl font-semibold text-marca tabular-nums">{{ rtrim(rtrim(number_format($tiempoPromedio['dias'], 1), '0'), '.') }} días</p>
+                <p class="text-sm text-plomo-600">de ingreso a entrega, en {{ $tiempoPromedio['ordenes'] }} orden(es) entregada(s).</p>
+            @else
+                <p class="mt-2 text-sm text-tinta-suave">Aún no hay órdenes entregadas en estas fechas.</p>
+            @endif
+        </section>
+        <section class="panel p-5">
+            <h2 class="font-semibold">Servicios más frecuentes</h2>
+            <ul class="mt-2 space-y-1 text-sm">
+                @forelse ($serviciosFrecuentes as $f)<li class="flex justify-between gap-2"><span>{{ $f->descripcion }}</span><span class="font-mono">{{ $f->veces }}×</span></li>
+                @empty<li class="text-tinta-suave">Sin servicios cobrados en estas fechas.</li>@endforelse
+            </ul>
+        </section>
+        <section class="panel p-5">
+            <h2 class="font-semibold">Repuestos más usados</h2>
+            <ul class="mt-2 space-y-1 text-sm">
+                @forelse ($repuestosUsados as $r)<li class="flex justify-between gap-2"><span>{{ $r->nombre }}</span><span class="font-mono">{{ rtrim(rtrim(number_format((float) $r->total, 2), '0'), '.') }} {{ $r->unidad }}</span></li>
+                @empty<li class="text-tinta-suave">Sin repuestos despachados en estas fechas.</li>@endforelse
+            </ul>
+        </section>
+    </div>
+
+    <section class="panel mt-6">
+        <h2 class="border-b border-borde px-5 py-3 font-semibold">Tiempo muerto de los técnicos</h2>
+        <p class="px-5 pt-3 text-sm text-tinta-suave">Jornada de {{ $tiempoMuerto['jornada'] }} h × {{ $tiempoMuerto['dias'] }} día(s) hábiles. Las horas cargadas a órdenes son <strong>costo</strong> de mano de obra; las horas sin cargar son <strong>gasto</strong> del taller.</p>
+        <div class="overflow-x-auto">
+            <table class="tabla">
+                <thead><tr><th scope="col">Técnico</th><th scope="col" class="num">Horas de jornada</th><th scope="col" class="num">Cargadas a órdenes</th><th scope="col" class="num">Tiempo muerto</th><th scope="col" class="num">Gasto por tiempo muerto</th></tr></thead>
+                <tbody>
+                    @forelse ($tiempoMuerto['filas'] as $f)
+                        <tr><td>{{ $f['nombre'] }}</td><td class="num">{{ $f['disponibles'] }} h</td><td class="num">{{ $f['trabajadas'] }} h</td><td class="num">{{ $f['muertas'] }} h</td><td class="num">${{ number_format($f['gasto'], 2) }}</td></tr>
+                    @empty
+                        <tr><td colspan="5" class="py-8 text-center text-tinta-suave">No hay técnicos activos.</td></tr>
+                    @endforelse
+                </tbody>
+                @if ($tiempoMuerto['filas']->isNotEmpty())<tfoot><tr><td colspan="4" class="num px-4 py-2 font-semibold">Total gasto por tiempo muerto</td><td class="num px-4 py-2 font-semibold">${{ number_format($tiempoMuerto['gasto'], 2) }}</td></tr></tfoot>@endif
+            </table>
+        </div>
+    </section>
 </x-app-layout>

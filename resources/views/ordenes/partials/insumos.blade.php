@@ -42,6 +42,19 @@
         </table>
     @endif
 
+    @if ($insumosBase->isNotEmpty())
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-plomo-50 p-3 text-sm">
+            @if ($usoBaseRegistrado)
+                <span class="font-medium text-exito">✓ Uso de insumos registrado: ya se descontó del inventario y cuenta en el costo de la orden.</span>
+            @else
+                <span>Al terminar el trabajo, registre el uso: se descuenta del inventario y entra al costo real.</span>
+                @if ($puedePedir)
+                    <form method="POST" action="{{ route('ordenes.insumos-base.registrar', $orden->id) }}">@csrf<button class="btn-marca">Registrar uso de insumos</button></form>
+                @endif
+            @endif
+        </div>
+    @endif
+
     @if ($puedePedir && $productosPedibles->isNotEmpty())
         <form x-show="pedir" x-cloak method="POST" action="{{ route('solicitudes-insumo.store', $orden->id) }}" class="mt-4 space-y-3 rounded-lg border border-borde bg-plomo-50 p-4">
             @csrf

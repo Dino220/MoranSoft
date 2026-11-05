@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\CompraWebController;
+use App\Http\Controllers\AmpliacionOrdenWebController;
+use App\Http\Controllers\CategoriaProductoWebController;
 use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\CosteoWebController;
 use App\Http\Controllers\CotizacionWebController;
@@ -79,6 +81,14 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/ordenes/{id}/solicitudes-insumo', [SolicitudInsumoWebController::class, 'store'])
         ->whereNumber('id')->middleware('permiso:mesa.operar,ordenes.cambiar_estado')->name('solicitudes-insumo.store');
+    Route::post('/ordenes/{id}/insumos-base/registrar', [SolicitudInsumoWebController::class, 'registrarUso'])
+        ->whereNumber('id')->middleware('permiso:mesa.operar,ordenes.cambiar_estado')->name('ordenes.insumos-base.registrar');
+    Route::post('/ordenes/{id}/ampliaciones', [AmpliacionOrdenWebController::class, 'store'])
+        ->whereNumber('id')->middleware('permiso:mesa.operar,ordenes.cambiar_estado')->name('ampliaciones.store');
+    Route::post('/ampliaciones/{id}/aprobar', [AmpliacionOrdenWebController::class, 'aprobar'])
+        ->whereNumber('id')->middleware('permiso:servicios.gestionar')->name('ampliaciones.aprobar');
+    Route::post('/ampliaciones/{id}/rechazar', [AmpliacionOrdenWebController::class, 'rechazar'])
+        ->whereNumber('id')->middleware('permiso:servicios.gestionar')->name('ampliaciones.rechazar');
     Route::post('/solicitudes-insumo/{id}/aprobar', [SolicitudInsumoWebController::class, 'aprobar'])
         ->whereNumber('id')->middleware('permiso:servicios.gestionar')->name('solicitudes-insumo.aprobar');
     Route::post('/solicitudes-insumo/{id}/rechazar', [SolicitudInsumoWebController::class, 'rechazar'])
@@ -93,6 +103,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [InsumoBaseWebController::class, 'index'])->name('index');
         Route::post('/', [InsumoBaseWebController::class, 'store'])->name('store');
         Route::delete('/{id}', [InsumoBaseWebController::class, 'destroy'])->whereNumber('id')->name('destroy');
+    });
+
+    Route::middleware('permiso:compras.registrar,inventario.ajustar')->prefix('categorias')->name('categorias.')->group(function () {
+        Route::get('/', [CategoriaProductoWebController::class, 'index'])->name('index');
+        Route::post('/', [CategoriaProductoWebController::class, 'store'])->name('store');
+        Route::delete('/{id}', [CategoriaProductoWebController::class, 'destroy'])->whereNumber('id')->name('destroy');
     });
 
     Route::middleware('permiso:compras.registrar,inventario.ajustar')->prefix('productos')->name('productos.')->group(function () {
@@ -122,6 +138,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('permiso:inventario.ver')->name('inventario.index');
     Route::post('/inventario/{id}/ajustar', [InventarioWebController::class, 'ajustar'])
         ->whereNumber('id')->middleware('permiso:inventario.ajustar')->name('inventario.ajustar');
+    Route::get('/inventario/movimientos', [InventarioWebController::class, 'movimientos'])
+        ->middleware('permiso:inventario.ver')->name('inventario.movimientos');
+    Route::post('/inventario/abandono', [InventarioWebController::class, 'abandono'])
+        ->middleware('permiso:inventario.ajustar')->name('inventario.abandono');
     Route::post('/inventario/{id}/minimo', [InventarioWebController::class, 'minimo'])
         ->whereNumber('id')->middleware('permiso:inventario.ajustar')->name('inventario.minimo');
 

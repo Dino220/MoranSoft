@@ -7,10 +7,20 @@
         @if ($producto) @method('PUT') @endif
         @if ($volver) <input type="hidden" name="volver" value="{{ $volver }}"> @endif
 
+        <div>
+            <label for="categoria_id" class="etiqueta">Categoría</label>
+            <select id="categoria_id" name="categoria_id" class="campo">
+                <option value="">Sin categoría</option>
+                @foreach ($categorias as $c)<option value="{{ $c->id }}" @selected((int) old('categoria_id', $producto->categoria_id ?? 0) === $c->id)>{{ $c->nombre }}@if ($c->prefijo) ({{ $c->prefijo }})@endif</option>@endforeach
+            </select>
+            <p class="mt-1 text-sm text-plomo-600">Si la categoría tiene prefijo y deja el código vacío, se genera solo. <a href="{{ route('categorias.index') }}" class="text-acento underline">Administrar categorías</a></p>
+            @error('categoria_id')<p class="mt-1 text-sm text-peligro">{{ $message }}</p>@enderror
+        </div>
+
         <div class="grid gap-4 sm:grid-cols-[12rem_1fr]">
             <div>
                 <label for="codigo" class="etiqueta">Código</label>
-                <input id="codigo" name="codigo" value="{{ old('codigo', $producto->codigo ?? '') }}" required maxlength="50" class="campo font-mono uppercase" placeholder="Ej. FUE-43">
+                <input id="codigo" name="codigo" value="{{ old('codigo', $producto->codigo ?? '') }}" maxlength="50" class="campo font-mono uppercase" placeholder="{{ $producto ? 'Ej. FUE-43' : 'Vacío = automático' }}">
                 @error('codigo')<p class="mt-1 text-sm text-peligro">{{ $message }}</p>@enderror
             </div>
             <div>

@@ -6,8 +6,9 @@ use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['taller_id', 'nombre'])]
+#[Fillable(['taller_id', 'nombre', 'prefijo'])]
 class CategoriaProducto extends Model
 {
     use Auditable, PerteneceAUnTaller;
@@ -18,4 +19,12 @@ class CategoriaProducto extends Model
      * @var string
      */
     protected $table = 'categorias_producto';
+
+    /**
+     * @return HasMany<Producto, $this>
+     */
+    public function productos(): HasMany
+    {
+        return $this->hasMany(Producto::class, 'categoria_id');
+    }
 }

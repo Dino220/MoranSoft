@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FiltraPorSucursal;
+use App\Models\AmpliacionOrden;
 use App\Models\InsumoBase;
 use App\Models\OrdenNota;
 use App\Models\OrdenServicio;
 use App\Models\SesionTrabajo;
+use App\Models\Servicio;
 use App\Models\SolicitudInsumo;
 use App\Models\Usuario;
+use App\Services\UsoInsumosBase;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -66,6 +69,9 @@ class OrdenWebController extends Controller
                 ? Usuario::where('activo', true)->whereHas('rol', fn ($q) => $q->where('nombre', 'TECNICO'))->orderBy('nombres')->get()
                 : collect(),
             'insumosBase' => InsumoBase::with('producto')->get(),
+            'usoBaseRegistrado' => app(UsoInsumosBase::class)->yaRegistrado($orden),
+            'ampliaciones' => AmpliacionOrden::with('solicitante')->where('orden_servicio_id', $orden->id)->latest('id')->get(),
+            'serviciosCatalogo' => Servicio::where('activo', true)->orderBy('nombre')->get(['id', 'nombre']),
             'solicitudesInsumo' => SolicitudInsumo::with(['producto', 'solicitante'])->where('orden_servicio_id', $orden->id)->latest('id')->get(),
             'sesionAbierta' => $sesionAbierta,
             'sesionEnEstaOrden' => $sesionAbierta && (int) $sesionAbierta->orden_servicio_id === $orden->id,

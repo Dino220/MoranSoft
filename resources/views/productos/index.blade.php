@@ -2,6 +2,7 @@
     <x-slot name="header">Productos</x-slot>
     <x-slot name="acciones">
         @if (auth()->user()->tienePermiso('servicios.gestionar'))<a href="{{ route('insumos-base.index') }}" class="btn-secundario">Insumos base</a>@endif
+        <a href="{{ route('categorias.index') }}" class="btn-secundario">Categorías</a>
         <a href="{{ route('productos.create') }}" class="btn-primario brilla">Nuevo producto</a>
     </x-slot>
 
