@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CompraWebController;
 use App\Http\Controllers\ComprobanteController;
+use App\Http\Controllers\CosteoWebController;
 use App\Http\Controllers\CotizacionWebController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InsumoBaseWebController;
@@ -11,9 +12,9 @@ use App\Http\Controllers\OrdenWebController;
 use App\Http\Controllers\ProductoWebController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReporteWebController;
-use App\Http\Controllers\SolicitudInsumoWebController;
 use App\Http\Controllers\SeguimientoController;
 use App\Http\Controllers\SeguimientoWebController;
+use App\Http\Controllers\SolicitudInsumoWebController;
 use App\Http\Controllers\SucursalWebController;
 use App\Http\Controllers\UsuarioWebController;
 use Illuminate\Http\Request;
@@ -78,6 +79,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/solicitudes-insumo/{id}/rechazar', [SolicitudInsumoWebController::class, 'rechazar'])
         ->whereNumber('id')->middleware('permiso:servicios.gestionar')->name('solicitudes-insumo.rechazar');
 
+    Route::middleware('permiso:servicios.gestionar')->group(function () {
+        Route::get('/costeo', [CosteoWebController::class, 'index'])->name('costeo.index');
+        Route::patch('/costeo/{id}', [CosteoWebController::class, 'update'])->whereNumber('id')->name('costeo.update');
+    });
+
     Route::middleware('permiso:servicios.gestionar')->prefix('insumos-base')->name('insumos-base.')->group(function () {
         Route::get('/', [InsumoBaseWebController::class, 'index'])->name('index');
         Route::post('/', [InsumoBaseWebController::class, 'store'])->name('store');
@@ -121,6 +127,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [CotizacionWebController::class, 'guardar'])->name('guardar');
         Route::post('/{id}/lineas', [CotizacionWebController::class, 'agregarLinea'])->whereNumber('id')->name('lineas.agregar');
         Route::delete('/{id}/lineas/{lineaId}', [CotizacionWebController::class, 'quitarLinea'])->whereNumber(['id', 'lineaId'])->name('lineas.quitar');
+        Route::get('/{id}/cliente', [CotizacionWebController::class, 'paraCliente'])->whereNumber('id')->name('cliente');
         Route::get('/{id}', [CotizacionWebController::class, 'show'])->whereNumber('id')->name('show');
         Route::post('/{id}/ajuste', [CotizacionWebController::class, 'ajustar'])->whereNumber('id')->name('ajustar');
         Route::delete('/{id}/ajuste', [CotizacionWebController::class, 'quitarAjuste'])->whereNumber('id')->name('quitar-ajuste');

@@ -12,12 +12,13 @@
 
     <div class="panel overflow-x-auto">
         <table class="tabla">
-            <thead><tr><th scope="col">Código</th><th scope="col">Producto</th><th scope="col" class="num">Precio venta</th><th scope="col" class="num">IVA</th><th scope="col" class="num">Stock total</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+            <thead><tr><th scope="col">Código</th><th scope="col">Producto</th><th scope="col" class="num">Costo (última compra)</th><th scope="col" class="num">Precio venta</th><th scope="col" class="num">IVA</th><th scope="col" class="num">Stock total</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
             <tbody>
                 @forelse ($productos as $p)
                     <tr>
                         <td class="font-mono text-sm text-acento-oscuro">{{ $p->codigo }}</td>
                         <td class="font-medium">{{ $p->nombre }}<br><span class="text-xs text-plomo-600">{{ $p->unidad }}</span></td>
+                        <td class="num">{!! isset($costos[$p->id]) ? '$'.number_format((float) $costos[$p->id], 2) : '<span class="text-[#8a5a00]">sin compras</span>' !!}</td>
                         <td class="num">${{ number_format((float) $p->precio_venta, 2) }}</td>
                         <td class="num">{{ rtrim(rtrim(number_format((float) $p->iva_porcentaje, 2), '0'), '.') }}%</td>
                         <td class="num font-semibold">{{ rtrim(rtrim(number_format((float) ($existencias[$p->id] ?? 0), 2), '0'), '.') }}</td>
@@ -25,7 +26,7 @@
                         <td class="text-right"><a href="{{ route('productos.edit', $p->id) }}" class="btn-secundario px-3">Editar</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="py-10 text-center text-tinta-suave">Todavía no hay productos. Cree el primero para poder comprarlo y tenerlo en el inventario.</td></tr>
+                    <tr><td colspan="8" class="py-10 text-center text-tinta-suave">Todavía no hay productos. Cree el primero para poder comprarlo y tenerlo en el inventario.</td></tr>
                 @endforelse
             </tbody>
         </table>

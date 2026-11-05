@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\InventarioLote;
 use App\Models\InventarioSucursal;
 use App\Models\Producto;
 use App\Models\Taller;
@@ -17,12 +18,20 @@ class ProductoWebController extends Controller
     {
         $buscar = trim((string) $request->query('q', ''));
 
-        return view('productos.index', [
-            'productos' => Producto::query()
+        $productos = Producto::query()
                 ->when($buscar !== '', fn ($q) => $q->where(fn ($w) => $w->where('nombre', 'like', '%'.$buscar.'%')->orWhere('codigo', 'like', '%'.$buscar.'%')))
                 ->orderBy('nombre')
                 ->paginate(20)
-                ->withQueryString(),
+                ->withQueryString();
+
+        // Último costo de compra de cada producto de la página (el lote más reciente).
+        $costos = InventarioLote::query()->whereIn('producto_id', $productos->pluck('id'))
+            ->orderByDesc('fecha_ingreso')->orderByDesc('id')->get(['producto_id', 'costo_unitario'])
+            ->unique('producto_id')->pluck('costo_unitario', 'producto_id');
+
+        return view('productos.index', [
+            'productos' => $productos,
+            'costos' => $costos,
             'existencias' => InventarioSucursal::query()->selectRaw('producto_id, sum(stock) as total')->groupBy('producto_id')->pluck('total', 'producto_id'),
             'buscar' => $buscar,
         ]);

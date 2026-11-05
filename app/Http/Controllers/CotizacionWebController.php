@@ -369,8 +369,28 @@ class CotizacionWebController extends Controller
             'cotizacion' => $cotizacion,
             'servicios' => Servicio::orderBy('nombre')->get(),
             'itemsBuscables' => $this->itemsBuscables(),
+            'costoServicios' => $this->costoDeServicios($cotizacion),
             'insumosBase' => InsumoBase::with('producto')->get(),
         ]);
+    }
+
+    /**
+     * Costo real de los servicios de la cotización (repuestos, insumos base y mano de obra), sin margen.
+     */
+    private function costoDeServicios(Cotizacion $cotizacion): float
+    {
+        $sucursal = Sucursal::findOrFail($cotizacion->sucursal_id);
+        $costo = 0.0;
+
+        foreach ($cotizacion->detalles->whereNotNull('servicio_id') as $linea) {
+            $servicio = Servicio::find($linea->servicio_id);
+
+            if ($servicio !== null) {
+                $costo += $servicio->costear($sucursal)['costo_total'] * (float) $linea->cantidad;
+            }
+        }
+
+        return round($costo, 2);
     }
 
     /**
@@ -399,6 +419,41 @@ class CotizacionWebController extends Controller
         ]);
 
         return $servicios->concat($productos)->values()->all();
+    }
+
+    /**
+     * Versión para entregar al cliente: sin costos, sin margen y sin el ajuste de ganancia.
+     * El ajuste se reparte dentro de los precios de las líneas, de modo que los números cuadran.
+     */
+    public function paraCliente(int $id): View
+    {
+        $cotizacion = Cotizacion::with(['cliente', 'detalles', 'sucursal', 'equipo.modelo.marca'])->findOrFail($id);
+
+        $base = (float) $cotizacion->detalles->sum('subtotal');
+        $factor = $base > 0 ? ((float) $cotizacion->subtotal) / $base : 1.0;
+
+        $lineas = $cotizacion->detalles->map(fn ($d) => [
+            'descripcion' => $d->descripcion,
+            'cantidad' => (float) $d->cantidad,
+            'subtotal' => round((float) $d->subtotal * $factor, 2),
+        ])->values()->all();
+
+        // La diferencia de redondeo se absorbe en la última línea para que la suma sea exacta.
+        if ($lineas !== []) {
+            $diferencia = round((float) $cotizacion->subtotal - array_sum(array_column($lineas, 'subtotal')), 2);
+            $lineas[count($lineas) - 1]['subtotal'] = round($lineas[count($lineas) - 1]['subtotal'] + $diferencia, 2);
+        }
+
+        foreach ($lineas as &$linea) {
+            $linea['unitario'] = $linea['cantidad'] > 0 ? round($linea['subtotal'] / $linea['cantidad'], 2) : 0.0;
+        }
+        unset($linea);
+
+        return view('cotizaciones.cliente', [
+            'cotizacion' => $cotizacion,
+            'taller' => Taller::findOrFail($cotizacion->taller_id),
+            'lineas' => $lineas,
+        ]);
     }
 
     public function ajustar(Request $request, int $id): RedirectResponse

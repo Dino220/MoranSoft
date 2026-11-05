@@ -168,7 +168,7 @@ class Cotizacion extends Model
                     'taller_id' => $this->taller_id,
                     'orden_servicio_id' => $orden->id,
                     'tipo' => 'otro',
-                    'descripcion' => 'Ajuste de ganancia',
+                    'descripcion' => 'Servicio técnico',
                     'cantidad' => 1,
                     'precio_unitario' => $this->ajuste_monto,
                     'descuento' => 0,
@@ -372,6 +372,11 @@ class Cotizacion extends Model
      *
      * @return BelongsTo<Sucursal, $this>
      */
+    public function equipo(): BelongsTo
+    {
+        return $this->belongsTo(Equipo::class);
+    }
+
     public function sucursal(): BelongsTo
     {
         return $this->belongsTo(Sucursal::class);

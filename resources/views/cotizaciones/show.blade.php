@@ -5,6 +5,7 @@
     $sinAutorizar = $cotizacion->requiere_autorizacion && ! $cotizacion->autorizada_por_usuario_id;
 @endphp
 <x-app-layout :titulo="'Cotización '.$cotizacion->numero">
+    <x-slot name="acciones"><a href="{{ route('cotizaciones.cliente', $cotizacion->id) }}" target="_blank" class="btn-secundario" title="No muestra costos ni ganancia">Versión para el cliente</a></x-slot>
     <x-slot name="header">Cotización {{ $cotizacion->numero }} <span class="ml-2 align-middle inline-flex items-center rounded-full bg-cielo/15 px-2.5 py-0.5 text-sm font-medium text-acento-oscuro">{{ $cotizacion->sucursal->nombre ?? '' }}</span></x-slot>
 
     <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -65,6 +66,21 @@
         </div>
 
         <div class="space-y-6">
+            @php
+                $ganancia = round((float) $cotizacion->subtotal - $costoServicios, 2);
+            @endphp
+            @if ($costoServicios > 0)
+                <section class="rounded-lg border border-dashed border-plomo-400 bg-plomo-50 p-5">
+                    <h2 class="font-semibold">Solo uso interno <span class="text-xs font-normal text-plomo-600">(el cliente no ve esto)</span></h2>
+                    <dl class="mt-2 space-y-1 text-sm">
+                        <div class="flex justify-between"><dt>Costo de los servicios</dt><dd class="font-mono">{{ $dinero($costoServicios) }}</dd></div>
+                        <div class="flex justify-between"><dt>Precio al cliente (sin IVA)</dt><dd class="font-mono">{{ $dinero($cotizacion->subtotal) }}</dd></div>
+                        <div class="flex justify-between border-t border-borde pt-1 font-semibold"><dt>Ganancia estimada</dt><dd class="font-mono {{ $ganancia < 0 ? 'text-peligro' : 'text-exito' }}">{{ $dinero($ganancia) }}</dd></div>
+                    </dl>
+                    <p class="mt-2 text-xs text-plomo-600">El costo incluye repuestos, insumos base y mano de obra de los servicios agregados.</p>
+                </section>
+            @endif
+
             @if ($insumosBase->isNotEmpty())
                 <section class="panel p-5">
                     <h2 class="font-semibold">Insumos base incluidos</h2>
