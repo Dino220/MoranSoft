@@ -51,7 +51,23 @@ class MesaTrabajoController extends Controller
         $minutosHoy = (int) $hoy->whereNotNull('fin')->sum('minutos')
             + ($sesion ? (int) $sesion->inicio->diffInMinutes(now()) : 0);
 
+        $todas = $ordenes->flatten();
+        $minutosPorOrden = SesionTrabajo::query()
+            ->whereIn('orden_servicio_id', $todas->pluck('id'))
+            ->whereNotNull('fin')
+            ->selectRaw('orden_servicio_id, sum(minutos) as total')
+            ->groupBy('orden_servicio_id')
+            ->pluck('total', 'orden_servicio_id');
+
+        $paraTrabajar = collect([OrdenServicio::ESTADO_EN_DIAGNOSTICO, OrdenServicio::ESTADO_EN_REPARACION])
+            ->flatMap(fn ($e) => $ordenes[$e] ?? collect())
+            ->sortBy([fn ($a, $b) => ($b->prioridad === 'urgente') <=> ($a->prioridad === 'urgente'), fn ($a, $b) => $a->id <=> $b->id])
+            ->values();
+
         return view('mesa.index', [
+            'minutosPorOrden' => $minutosPorOrden,
+            'paraTrabajar' => $paraTrabajar,
+            'siguiente' => $paraTrabajar->firstWhere('tecnico_id', $usuario->id),
             'columnas' => self::COLUMNAS,
             'ordenes' => $ordenes,
             'soloMias' => $soloMias,

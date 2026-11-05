@@ -76,4 +76,26 @@ class MesaTrabajoTest extends TestCase
     {
         $this->get('/mesa')->assertRedirect('/login');
     }
+
+    public function test_las_ordenes_se_agrupan_por_lo_que_hay_que_hacer(): void
+    {
+        $this->orden(OrdenServicio::ESTADO_RECIBIDO);
+        $this->orden(OrdenServicio::ESTADO_ESPERANDO_APROBACION);
+        $this->orden(OrdenServicio::ESTADO_LISTO);
+
+        $this->actingAs($this->propietario)->get('/mesa')
+            ->assertOk()
+            ->assertSee('Para trabajar ahora')->assertSee('Recién recibidas')
+            ->assertSee('Esperando al cliente')->assertSee('Listas para entregar')
+            ->assertSee('Pasar a diagnóstico')
+            ->assertSee('¿Cómo se usa la mesa de trabajo?');
+    }
+
+    public function test_sugiere_el_siguiente_trabajo_al_tecnico(): void
+    {
+        $orden = $this->orden(OrdenServicio::ESTADO_EN_DIAGNOSTICO, ['tecnico_id' => $this->tecnico->id]);
+
+        $this->actingAs($this->tecnico)->get('/mesa')
+            ->assertOk()->assertSee('Su siguiente trabajo')->assertSee($orden->numero)->assertSee('Empezar a trabajar');
+    }
 }
