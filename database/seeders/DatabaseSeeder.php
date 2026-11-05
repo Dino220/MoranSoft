@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             RolSeeder::class,
             SucursalSeeder::class,
             UsuarioSeeder::class,
+            ServiciosFrecuentesSeeder::class,
         ]);
     }
 }

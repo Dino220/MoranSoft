@@ -68,29 +68,38 @@
             @if ($borrador)
                 <section class="panel p-5">
                     <h2 class="font-semibold">Agregar línea</h2>
-                    <form method="POST" action="{{ route('cotizaciones.lineas.agregar', $cotizacion->id) }}" class="mt-3 space-y-3">
+                    <form method="POST" action="{{ route('cotizaciones.lineas.agregar', $cotizacion->id) }}" class="mt-3 space-y-3"
+                        x-data="lineaNueva({ items: @js($itemsBuscables) })">
                         @csrf
-                        <div>
-                            <label for="servicio_id" class="etiqueta">Servicio del taller</label>
-                            <select id="servicio_id" name="servicio_id" class="campo">
-                                <option value="">Ninguno (línea manual)</option>
-                                @foreach ($servicios as $sv)
-                                    <option value="{{ $sv->id }}">{{ $sv->nombre }}</option>
-                                @endforeach
-                            </select>
-                            <p class="mt-1 text-sm text-plomo-600">Con un servicio, el precio sugerido sale del costeo.</p>
+                        <div class="relative">
+                            <label for="buscar_item" class="etiqueta">Buscar servicio o repuesto</label>
+                            <input id="buscar_item" type="search" autocomplete="off" class="campo" placeholder="Ej.: fuente, backlight, T-CON…"
+                                x-model="q" @focus="abierto = true" @input="abierto = true" @keydown.escape="abierto = false">
+                            <ul x-show="abierto && coincidencias.length" x-cloak @click.outside="abierto = false"
+                                class="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-borde bg-white shadow-lg">
+                                <template x-for="it in coincidencias" :key="it.clave">
+                                    <li>
+                                        <button type="button" class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-plomo-50" @click="elegir(it)">
+                                            <span><span x-text="it.nombre"></span> <span class="text-xs text-plomo-600" x-text="it.etiqueta"></span></span>
+                                            <span class="font-mono text-xs" x-text="it.precio !== null ? '$' + Number(it.precio).toFixed(2) : 'costeo'"></span>
+                                        </button>
+                                    </li>
+                                </template>
+                            </ul>
+                            <p class="mt-1 text-sm text-plomo-600">Si elige un servicio y deja el precio vacío, se usa el precio sugerido por el costeo.</p>
                         </div>
+                        <input type="hidden" name="servicio_id" :value="servicioId">
                         <div>
                             <label for="tipo" class="etiqueta">Tipo</label>
-                            <select id="tipo" name="tipo" class="campo">
+                            <select id="tipo" name="tipo" class="campo" x-model="tipo">
                                 <option value="repuesto">Repuesto</option>
                                 <option value="mano_obra">Mano de obra</option>
                                 <option value="otro">Otro</option>
                             </select>
                         </div>
                         <div>
-                            <label for="descripcion" class="etiqueta">Descripción (línea manual)</label>
-                            <input id="descripcion" name="descripcion" class="campo" maxlength="255" value="{{ old('descripcion') }}">
+                            <label for="descripcion" class="etiqueta">Descripción</label>
+                            <input id="descripcion" name="descripcion" class="campo" maxlength="255" x-model="descripcion">
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
@@ -99,11 +108,29 @@
                             </div>
                             <div>
                                 <label for="precio_unitario" class="etiqueta">Precio unitario</label>
-                                <input id="precio_unitario" name="precio_unitario" type="number" step="0.01" min="0" class="campo" value="{{ old('precio_unitario') }}">
+                                <input id="precio_unitario" name="precio_unitario" type="number" step="0.01" min="0" class="campo" x-model="precio">
                             </div>
                         </div>
                         <button class="btn-marca w-full">Agregar a la cotización</button>
                     </form>
+                    <script>
+                        document.addEventListener('alpine:init', () => {
+                            Alpine.data('lineaNueva', (cfg) => ({
+                                q: '', abierto: false, servicioId: '', tipo: 'repuesto', descripcion: '', precio: '',
+                                get coincidencias() {
+                                    const t = this.q.trim().toLowerCase();
+                                    const lista = t === '' ? cfg.items : cfg.items.filter(i => (i.nombre + ' ' + i.etiqueta).toLowerCase().includes(t));
+                                    return lista.slice(0, 8);
+                                },
+                                elegir(it) {
+                                    this.servicioId = it.servicio_id ?? '';
+                                    this.tipo = it.tipo; this.descripcion = it.nombre;
+                                    this.precio = it.precio !== null ? Number(it.precio).toFixed(2) : '';
+                                    this.q = it.nombre; this.abierto = false;
+                                },
+                            }));
+                        });
+                    </script>
                 </section>
             @endif
 

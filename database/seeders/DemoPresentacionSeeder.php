@@ -19,6 +19,8 @@ use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Rol;
 use App\Models\SesionTrabajo;
+use App\Models\Servicio;
+use App\Models\ServicioInsumo;
 use App\Models\Sucursal;
 use App\Models\Taller;
 use App\Models\Usuario;
@@ -56,6 +58,7 @@ class DemoPresentacionSeeder extends Seeder
         $this->sucursales();
         $this->personal();
         $this->inventario();
+        $this->insumosDeServicios();
         $this->compras();
         $this->trabajosCerrados();
         $this->ordenesActivas();
@@ -133,6 +136,21 @@ class DemoPresentacionSeeder extends Seeder
                     'proveedor_id' => $proveedor->id, 'referencia_compra' => 'INICIAL', 'costo_unitario' => $costo,
                     'cantidad_inicial' => 100, 'cantidad_disponible' => max(0, $stock), 'fecha_ingreso' => now()->subMonths(2),
                 ]);
+            }
+        }
+    }
+
+    /**
+     * Cada servicio frecuente usa un repuesto; así el precio estimado al cotizar incluye su costo.
+     */
+    private function insumosDeServicios(): void
+    {
+        foreach (['SRV-FUENTE' => 'FUE-32', 'SRV-TCON' => 'TCON-43', 'SRV-BACKLIGHT' => 'BAR-LED50', 'SRV-MAIN' => 'MAIN-55', 'SRV-AUDIO' => 'PAR-8', 'SRV-SMART' => 'WIFI-MOD', 'SRV-HDMI' => 'CABLE-LVDS'] as $servicio => $producto) {
+            $sv = Servicio::query()->where('taller_id', $this->taller->id)->where('codigo', $servicio)->first();
+            $pr = Producto::query()->where('taller_id', $this->taller->id)->where('codigo', $producto)->first();
+
+            if ($sv && $pr) {
+                ServicioInsumo::updateOrCreate(['servicio_id' => $sv->id, 'producto_id' => $pr->id], ['taller_id' => $this->taller->id, 'cantidad' => 1]);
             }
         }
     }

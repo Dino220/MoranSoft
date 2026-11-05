@@ -102,6 +102,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permiso:cotizacion.emitir')->prefix('cotizaciones')->name('cotizaciones.')->group(function () {
         Route::get('/', [CotizacionWebController::class, 'index'])->name('index');
         Route::get('/nueva', [CotizacionWebController::class, 'crear'])->name('crear');
+        Route::get('/clientes', [CotizacionWebController::class, 'buscarClientes'])->name('clientes');
         Route::post('/', [CotizacionWebController::class, 'guardar'])->name('guardar');
         Route::post('/{id}/lineas', [CotizacionWebController::class, 'agregarLinea'])->whereNumber('id')->name('lineas.agregar');
         Route::delete('/{id}/lineas/{lineaId}', [CotizacionWebController::class, 'quitarLinea'])->whereNumber(['id', 'lineaId'])->name('lineas.quitar');

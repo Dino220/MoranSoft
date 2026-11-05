@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * y las de un taller solo las ve ese taller. Todo cambio queda auditado.
  */
 #[Fillable(['taller_id', 'tipo_equipo_id', 'nombre', 'sintomas', 'causa_probable', 'accion_sugerida',
-    'producto_sugerido_id', 'prioridad', 'activo'])]
+    'producto_sugerido_id', 'servicio_codigo', 'prioridad', 'activo'])]
 class ReglaAgente extends Model
 {
     use Auditable, PerteneceAUnTaller, SoftDeletes;
