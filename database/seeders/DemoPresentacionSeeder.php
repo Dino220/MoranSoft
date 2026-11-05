@@ -56,6 +56,13 @@ class DemoPresentacionSeeder extends Seeder
         $this->taller = Taller::query()->where('nombre', 'Taller Demo')->firstOrFail();
         $this->propietario = Usuario::query()->where('email', 'propietario@moransoft.test')->firstOrFail();
 
+        // Los datos de demo se cargan una sola vez; para repetirlos, migrate:fresh --seed.
+        if (Cliente::query()->where('identificacion', '0920000001')->exists()) {
+            $this->command?->warn('Los datos de demo ya estaban cargados. Para volver a empezar: php artisan migrate:fresh --seed');
+
+            return;
+        }
+
         $this->sucursales();
         $this->personal();
         $this->inventario();
