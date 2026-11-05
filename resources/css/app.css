@@ -25,6 +25,8 @@
     .campo { @apply block min-h-[2.75rem] w-full rounded-md border-borde bg-white text-tinta shadow-none focus:border-acento focus:ring-acento; }
     .etiqueta { @apply mb-1 block text-sm font-semibold text-tinta; }
     .panel { @apply rounded-lg border border-borde bg-white transition duration-200 hover:-translate-y-1 hover:shadow-xl; }
+    /* Panel con menús desplegables: sin saltito al pasar el mouse y por encima de lo que sigue. */
+    .panel-quieto { @apply relative z-10 hover:translate-y-0 hover:shadow-none focus-within:z-30; }
     .tabla { @apply w-full text-left text-sm; }
     .tabla thead th { @apply border-b border-borde bg-plomo-100 px-4 py-2 font-semibold text-plomo-600; }
     .tabla tbody td { @apply border-b border-plomo-200 px-4 py-3 align-top; }

@@ -5,7 +5,7 @@
     $sinAutorizar = $cotizacion->requiere_autorizacion && ! $cotizacion->autorizada_por_usuario_id;
 @endphp
 <x-app-layout :titulo="'Cotización '.$cotizacion->numero">
-    <x-slot name="header">Cotización {{ $cotizacion->numero }}</x-slot>
+    <x-slot name="header">Cotización {{ $cotizacion->numero }} <span class="ml-2 align-middle inline-flex items-center rounded-full bg-cielo/15 px-2.5 py-0.5 text-sm font-medium text-acento-oscuro">{{ $cotizacion->sucursal->nombre ?? '' }}</span></x-slot>
 
     <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div class="space-y-6">
@@ -66,7 +66,7 @@
 
         <div class="space-y-6">
             @if ($borrador)
-                <section class="panel p-5">
+                <section class="panel panel-quieto p-5">
                     <h2 class="font-semibold">Agregar línea</h2>
                     <form method="POST" action="{{ route('cotizaciones.lineas.agregar', $cotizacion->id) }}" class="mt-3 space-y-3"
                         x-data="lineaNueva({ items: @js($itemsBuscables) })">

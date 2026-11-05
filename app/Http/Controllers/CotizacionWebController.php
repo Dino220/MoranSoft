@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FiltraPorSucursal;
+use App\Models\Cliente;
 use App\Models\Cotizacion;
 use App\Models\CotizacionDetalle;
-use App\Models\Cliente;
 use App\Models\Equipo;
 use App\Models\Marca;
 use App\Models\ModeloEquipo;
@@ -34,7 +34,7 @@ class CotizacionWebController extends Controller
 
         $sucursalId = $this->sucursalElegida($request);
 
-        $cotizaciones = Cotizacion::with('cliente')
+        $cotizaciones = Cotizacion::with(['cliente', 'sucursal'])
             ->when($sucursalId, fn ($q) => $q->where('sucursal_id', $sucursalId))
             ->when($estado, fn ($q) => $q->where('estado', $estado))
             ->latest('id')
@@ -207,7 +207,7 @@ class CotizacionWebController extends Controller
 
         $regla = ! empty($datos['regla_id']) ? ReglaAgente::find($datos['regla_id']) : null;
 
-        $cotizacion = DB::transaction(function () use ($request, $datos, $tallerId, $sucursal, $cliente, $nuevo, $equipo, $tieneEquipoNuevo, $nuevoEquipo, $regla) {
+        $cotizacion = DB::transaction(function () use ($datos, $tallerId, $sucursal, $cliente, $nuevo, $equipo, $tieneEquipoNuevo, $nuevoEquipo, $regla) {
             $cliente ??= Cliente::create([
                 'taller_id' => $tallerId,
                 'tipo_identificacion' => 'cedula',
@@ -362,7 +362,7 @@ class CotizacionWebController extends Controller
 
     public function show(int $id): View
     {
-        $cotizacion = Cotizacion::with(['cliente', 'detalles'])->findOrFail($id);
+        $cotizacion = Cotizacion::with(['cliente', 'detalles', 'sucursal'])->findOrFail($id);
 
         return view('cotizaciones.show', [
             'cotizacion' => $cotizacion,

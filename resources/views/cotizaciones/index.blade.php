@@ -28,6 +28,7 @@
                     <tr>
                         <td>
                             <a href="{{ route('cotizaciones.show', $c->id) }}" class="font-mono text-sm font-medium text-acento-oscuro hover:underline">{{ $c->numero }}</a>
+                            <span class="ml-2 inline-flex items-center rounded-full bg-cielo/15 px-2 py-0.5 text-xs font-medium text-acento-oscuro">{{ $c->sucursal->nombre ?? '—' }}</span>
                             @if ($c->requiere_autorizacion && ! $c->autorizada_por_usuario_id && $c->estado === 'BORRADOR')
                                 <span class="ml-2 text-xs font-semibold text-[#8a5a00]">Precio bajo el mínimo</span>
                             @endif

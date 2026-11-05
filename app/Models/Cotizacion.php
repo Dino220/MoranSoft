@@ -367,6 +367,16 @@ class Cotizacion extends Model
     /**
      * @return BelongsTo<Cliente, $this>
      */
+    /**
+     * Sucursal donde se hizo la cotización.
+     *
+     * @return BelongsTo<Sucursal, $this>
+     */
+    public function sucursal(): BelongsTo
+    {
+        return $this->belongsTo(Sucursal::class);
+    }
+
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);

@@ -18,7 +18,7 @@
         @endif
 
         {{-- 1. Cliente --}}
-        <section class="panel p-6">
+        <section class="panel panel-quieto p-6">
             <h2 class="font-semibold"><span class="mr-2 inline-flex size-6 items-center justify-center rounded-full bg-marca text-xs text-white">1</span>¿Quién trae el televisor?</h2>
 
             <div x-show="!nuevoCliente" class="mt-4">
@@ -72,7 +72,7 @@
         </section>
 
         {{-- 2. Televisor --}}
-        <section class="panel p-6">
+        <section class="panel panel-quieto p-6">
             <h2 class="font-semibold"><span class="mr-2 inline-flex size-6 items-center justify-center rounded-full bg-marca text-xs text-white">2</span>¿Qué televisor es?</h2>
 
             <div x-show="cliente && cliente.equipos.length && !equipoNuevo" x-cloak class="mt-4 space-y-2">
@@ -88,15 +88,25 @@
 
             <div x-show="!cliente || !cliente.equipos.length || equipoNuevo" x-cloak class="mt-4">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="marca_id" class="etiqueta">Marca</label>
-                        <select id="marca_id" name="equipo_nuevo[marca_id]" class="campo" x-model="marcaId" :disabled="!(!cliente || !cliente.equipos.length || equipoNuevo)">
-                            <option value="">Elija la marca</option>
+                    <div class="sm:col-span-2">
+                        <p class="etiqueta">Marca</p>
+                        <input type="hidden" name="equipo_nuevo[marca_id]" :value="marcaId === 'otra' ? '' : marcaId">
+                        <div class="grid grid-cols-3 gap-2 sm:grid-cols-5" role="radiogroup" aria-label="Marca del televisor">
                             @foreach ($marcas as $m)
-                                <option value="{{ $m->id }}">{{ $m->nombre }}</option>
+                                <button type="button" role="radio" :aria-checked="marcaId === '{{ $m->id }}'" @click="marcaId = '{{ $m->id }}'"
+                                    class="flex flex-col items-center gap-1 rounded-lg border p-2 text-center transition hover:-translate-y-0.5 hover:shadow-md"
+                                    :class="marcaId === '{{ $m->id }}' ? 'border-acento bg-cielo/10 ring-2 ring-acento' : 'border-borde bg-white'">
+                                    <span class="flex size-10 items-center justify-center rounded-md text-sm font-bold text-white" style="background: {{ ['Samsung' => '#1428A0', 'LG' => '#A50034', 'Sony' => '#1F2937', 'TCL' => '#C8102E', 'Hisense' => '#00A19B', 'Panasonic' => '#0041C0', 'Philips' => '#0B5ED7', 'Sharp' => '#B91C1C'][$m->nombre] ?? '#475569' }}">{{ mb_strtoupper(mb_substr($m->nombre, 0, 2)) }}</span>
+                                    <span class="text-xs font-medium">{{ $m->nombre }}</span>
+                                </button>
                             @endforeach
-                            <option value="otra">Otra marca…</option>
-                        </select>
+                            <button type="button" role="radio" :aria-checked="marcaId === 'otra'" @click="marcaId = 'otra'"
+                                class="flex flex-col items-center gap-1 rounded-lg border p-2 text-center transition hover:-translate-y-0.5 hover:shadow-md"
+                                :class="marcaId === 'otra' ? 'border-acento bg-cielo/10 ring-2 ring-acento' : 'border-borde bg-white'">
+                                <span class="flex size-10 items-center justify-center rounded-md bg-plomo-200 text-lg font-bold text-plomo-600">+</span>
+                                <span class="text-xs font-medium">Otra</span>
+                            </button>
+                        </div>
                     </div>
                     <div x-show="marcaId === 'otra'" x-cloak>
                         <label for="marca_otra" class="etiqueta">Nombre de la marca</label>
@@ -125,7 +135,7 @@
         </section>
 
         {{-- 3. Falla --}}
-        <section class="panel p-6">
+        <section class="panel panel-quieto p-6">
             <h2 class="font-semibold"><span class="mr-2 inline-flex size-6 items-center justify-center rounded-full bg-marca text-xs text-white">3</span>¿Qué falla tiene?</h2>
             <p class="mt-1 text-sm text-plomo-600">Elija la más parecida: se agrega el servicio sugerido con un precio estimado que usted puede cambiar después.</p>
 
@@ -158,7 +168,7 @@
         </section>
 
         {{-- 4. Datos --}}
-        <section class="panel p-6">
+        <section class="panel panel-quieto p-6">
             <h2 class="font-semibold"><span class="mr-2 inline-flex size-6 items-center justify-center rounded-full bg-marca text-xs text-white">4</span>Datos de la cotización</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
