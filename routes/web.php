@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventarioWebController;
 use App\Http\Controllers\MesaTrabajoController;
 use App\Http\Controllers\OrdenWebController;
+use App\Http\Controllers\ProductoWebController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReporteWebController;
 use App\Http\Controllers\SeguimientoController;
@@ -61,9 +62,19 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('permiso:compras.registrar')->prefix('compras')->name('compras.')->group(function () {
         Route::get('/', [CompraWebController::class, 'index'])->name('index');
+        Route::get('/nueva', [CompraWebController::class, 'create'])->name('create');
+        Route::post('/', [CompraWebController::class, 'store'])->name('store');
         Route::get('/{id}', [CompraWebController::class, 'show'])->whereNumber('id')->name('show');
         Route::post('/{id}/recibir', [CompraWebController::class, 'recibir'])->whereNumber('id')->name('recibir');
         Route::post('/{id}/anular', [CompraWebController::class, 'anular'])->whereNumber('id')->name('anular');
+    });
+
+    Route::middleware('permiso:compras.registrar,inventario.ajustar')->prefix('productos')->name('productos.')->group(function () {
+        Route::get('/', [ProductoWebController::class, 'index'])->name('index');
+        Route::get('/nuevo', [ProductoWebController::class, 'create'])->name('create');
+        Route::post('/', [ProductoWebController::class, 'store'])->name('store');
+        Route::get('/{id}/editar', [ProductoWebController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [ProductoWebController::class, 'update'])->whereNumber('id')->name('update');
     });
 
     Route::middleware('permiso:parametros.editar')->prefix('sucursales')->name('sucursales.')->group(function () {
@@ -83,6 +94,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/inventario', [InventarioWebController::class, 'index'])
         ->middleware('permiso:inventario.ver')->name('inventario.index');
+    Route::post('/inventario/{id}/ajustar', [InventarioWebController::class, 'ajustar'])
+        ->whereNumber('id')->middleware('permiso:inventario.ajustar')->name('inventario.ajustar');
+    Route::post('/inventario/{id}/minimo', [InventarioWebController::class, 'minimo'])
+        ->whereNumber('id')->middleware('permiso:inventario.ajustar')->name('inventario.minimo');
 
     Route::middleware('permiso:cotizacion.emitir')->prefix('cotizaciones')->name('cotizaciones.')->group(function () {
         Route::get('/', [CotizacionWebController::class, 'index'])->name('index');

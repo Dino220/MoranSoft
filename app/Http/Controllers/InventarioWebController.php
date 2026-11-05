@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\InventarioSucursal;
 use App\Models\Sucursal;
+use App\Services\Inventario;
+use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class InventarioWebController extends Controller
@@ -47,5 +50,43 @@ class InventarioWebController extends Controller
             'sucursalId' => $sucursalId,
             'busqueda' => $busqueda,
         ]);
+    }
+
+    public function ajustar(Request $request, int $id, Inventario $inventario): RedirectResponse
+    {
+        $datos = $request->validate([
+            'cantidad_real' => ['required', 'numeric', 'min:0', 'max:1000000'],
+            'motivo' => ['required', 'string', 'max:255'],
+            'costo_unitario' => ['nullable', 'numeric', 'min:0'],
+        ], ['motivo.required' => 'Escriba el motivo del ajuste (por ejemplo: conteo físico).']);
+
+        $registro = InventarioSucursal::with('producto')->findOrFail($id);
+        $sucursal = Sucursal::findOrFail($registro->sucursal_id);
+
+        try {
+            $diferencia = $inventario->ajustar(
+                $sucursal,
+                $registro->producto,
+                (float) $datos['cantidad_real'],
+                $request->user(),
+                $datos['motivo'],
+                isset($datos['costo_unitario']) ? (float) $datos['costo_unitario'] : null,
+            );
+        } catch (DomainException $e) {
+            return back()->withErrors(['accion' => $e->getMessage()]);
+        }
+
+        return back()->with('exito', $diferencia === 0.0
+            ? 'El stock ya coincidía con lo contado.'
+            : 'Stock ajustado ('.($diferencia > 0 ? '+' : '').rtrim(rtrim(number_format($diferencia, 2), '0'), '.').').');
+    }
+
+    public function minimo(Request $request, int $id): RedirectResponse
+    {
+        $datos = $request->validate(['stock_minimo' => ['required', 'numeric', 'min:0', 'max:1000000']]);
+
+        InventarioSucursal::findOrFail($id)->update(['stock_minimo' => $datos['stock_minimo']]);
+
+        return back()->with('exito', 'Stock mínimo actualizado.');
     }
 }

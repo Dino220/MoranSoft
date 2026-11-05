@@ -1,5 +1,6 @@
 <x-app-layout titulo="Compras">
     <x-slot name="header">Compras</x-slot>
+    <x-slot name="acciones"><a href="{{ route('compras.create') }}" class="btn-primario brilla">Nueva compra</a></x-slot>
     <div class="mb-4 flex justify-end"><x-filtro-sucursal :sucursales="$sucursales" :actual="$sucursalId" /></div>
 
 

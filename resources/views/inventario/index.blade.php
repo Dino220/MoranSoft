@@ -7,6 +7,12 @@
 @endphp
 <x-app-layout titulo="Inventario">
     <x-slot name="header">Inventario</x-slot>
+    @if (auth()->user()->tienePermiso('compras.registrar'))
+        <x-slot name="acciones">
+            <a href="{{ route('productos.create') }}" class="btn-secundario">Nuevo producto</a>
+            <a href="{{ route('compras.create') }}" class="btn-primario brilla">Registrar compra</a>
+        </x-slot>
+    @endif
 
     <div class="grid gap-4 sm:grid-cols-3">
         @foreach ($estados as $clave => $e)
@@ -52,7 +58,7 @@
 
     <div class="panel overflow-x-auto">
         <table class="tabla">
-            <thead><tr><th scope="col">Repuesto</th><th scope="col">Sucursal</th><th scope="col">Ubicación</th><th scope="col" class="num">Stock</th><th scope="col" class="num">Mínimo</th><th scope="col">Estado</th></tr></thead>
+            <thead><tr><th scope="col">Repuesto</th><th scope="col">Sucursal</th><th scope="col">Ubicación</th><th scope="col" class="num">Stock</th><th scope="col" class="num">Mínimo</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Corregir</span></th></tr></thead>
             <tbody>
                 @forelse ($items as $i)
                     @php $e = $estados[$i->semaforo()]; @endphp
@@ -63,9 +69,35 @@
                         <td class="num font-semibold">{{ rtrim(rtrim(number_format((float) $i->stock, 2), '0'), '.') }}</td>
                         <td class="num text-tinta-suave">{{ rtrim(rtrim(number_format((float) $i->stock_minimo, 2), '0'), '.') }}</td>
                         <td><span class="insignia {{ $e[3] }}"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $e[4] }}"/></svg>{{ $e[0] }}</span></td>
+                        <td class="min-w-[9rem]">
+                            @if (auth()->user()->tienePermiso('inventario.ajustar'))
+                                <details class="group">
+                                    <summary class="btn-secundario cursor-pointer list-none px-3">Ajustar</summary>
+                                    <div class="mt-2 space-y-3 rounded-lg border border-borde bg-plomo-50 p-3 text-left">
+                                        <form method="POST" action="{{ route('inventario.ajustar', $i->id) }}" class="space-y-2">
+                                            @csrf
+                                            <p class="text-xs font-semibold text-plomo-600">Conteo físico</p>
+                                            <label class="etiqueta" for="real-{{ $i->id }}">Cantidad real contada</label>
+                                            <input id="real-{{ $i->id }}" type="number" step="0.01" min="0" name="cantidad_real" value="{{ rtrim(rtrim(number_format((float) $i->stock, 2, '.', ''), '0'), '.') }}" class="campo" required>
+                                            <label class="etiqueta" for="mot-{{ $i->id }}">Motivo</label>
+                                            <input id="mot-{{ $i->id }}" name="motivo" maxlength="255" class="campo" placeholder="Ej. conteo físico" required>
+                                            <label class="etiqueta" for="cos-{{ $i->id }}">Costo c/u (solo si sobra y no hay compras)</label>
+                                            <input id="cos-{{ $i->id }}" type="number" step="0.01" min="0" name="costo_unitario" class="campo">
+                                            <button class="btn-marca w-full">Guardar ajuste</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('inventario.minimo', $i->id) }}" class="space-y-2 border-t border-plomo-200 pt-3">
+                                            @csrf
+                                            <label class="etiqueta" for="min-{{ $i->id }}">Avisar cuando baje de</label>
+                                            <input id="min-{{ $i->id }}" type="number" step="0.01" min="0" name="stock_minimo" value="{{ rtrim(rtrim(number_format((float) $i->stock_minimo, 2, '.', ''), '0'), '.') }}" class="campo" required>
+                                            <button class="btn-secundario w-full">Guardar mínimo</button>
+                                        </form>
+                                    </div>
+                                </details>
+                            @endif
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="py-10 text-center text-tinta-suave">No hay repuestos con este filtro.</td></tr>
+                    <tr><td colspan="7" class="py-10 text-center text-tinta-suave">No hay repuestos con este filtro. Si todavía no ha comprado nada: cree el producto, registre la compra y recíbala; así aparece aquí con su stock.</td></tr>
                 @endforelse
             </tbody>
         </table>
