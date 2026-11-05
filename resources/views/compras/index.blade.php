@@ -1,7 +1,10 @@
 <x-app-layout titulo="Compras">
     <x-slot name="header">Compras</x-slot>
+    <div class="mb-4 flex justify-end"><x-filtro-sucursal :sucursales="$sucursales" :actual="$sucursalId" /></div>
+
 
     <form method="GET" class="mb-4 flex flex-wrap items-end gap-3">
+        <input type="hidden" name="sucursal" value="{{ $sucursalId }}">
         <div>
             <label for="estado" class="etiqueta">Estado</label>
             <select id="estado" name="estado" class="campo w-48">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltraPorSucursal;
 use App\Models\OrdenNota;
 use App\Models\OrdenServicio;
 use App\Models\SesionTrabajo;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Rule;
 
 class OrdenWebController extends Controller
 {
+    use FiltraPorSucursal;
+
     public function index(Request $request): View
     {
         $usuario = $request->user();
@@ -21,7 +24,10 @@ class OrdenWebController extends Controller
         $buscar = trim((string) $request->query('q'));
         $mias = $request->boolean('mias') || $this->soloVeLasSuyas($usuario);
 
-        $ordenes = OrdenServicio::with(['cliente', 'equipo.modelo.marca'])
+        $sucursalId = $this->sucursalElegida($request);
+
+        $ordenes = OrdenServicio::with(['cliente', 'sucursal', 'equipo.modelo.marca'])
+            ->when($sucursalId, fn ($q) => $q->where('sucursal_id', $sucursalId))
             ->when($estado && isset(OrdenServicio::ESTADOS_TEXTO[$estado]), fn ($q) => $q->where('estado', $estado))
             ->when($buscar !== '', fn ($q) => $q->where('numero', 'like', "%{$buscar}%"))
             ->when($mias, fn ($q) => $q->where('tecnico_id', $usuario->id))
@@ -35,6 +41,8 @@ class OrdenWebController extends Controller
             'buscar' => $buscar,
             'mias' => $mias,
             'obligadoAMias' => $this->soloVeLasSuyas($usuario),
+            'sucursales' => $this->sucursalesParaFiltro(),
+            'sucursalId' => $sucursalId,
         ]);
     }
 

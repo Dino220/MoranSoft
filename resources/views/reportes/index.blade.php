@@ -3,15 +3,18 @@
     $totFin = round($cierres->sum('final'), 2);
     $totCosto = round($cierres->sum('costo'), 2);
     $tasa = $respondidas > 0 ? round($aceptadas / $respondidas * 100) : null;
-    $consulta = ['desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString()];
+    $consulta = ['desde' => $desde->toDateString(), 'hasta' => $hasta->toDateString(), 'sucursal' => $sucursalId];
 @endphp
 <x-app-layout titulo="Reportes">
     <x-slot name="header">Reportes</x-slot>
     <x-slot name="acciones">
         <a href="{{ route('reportes.cierres-csv', $consulta) }}" class="btn-secundario">Descargar cierres (CSV)</a>
     </x-slot>
+    <div class="mb-4 flex justify-end"><x-filtro-sucursal :sucursales="$sucursales" :actual="$sucursalId" /></div>
+
 
     <form method="GET" class="mb-6 flex flex-wrap items-end gap-3">
+        <input type="hidden" name="sucursal" value="{{ $sucursalId }}">
         <div><label for="desde" class="etiqueta">Desde</label><input id="desde" type="date" name="desde" value="{{ $desde->toDateString() }}" class="campo w-44"></div>
         <div><label for="hasta" class="etiqueta">Hasta</label><input id="hasta" type="date" name="hasta" value="{{ $hasta->toDateString() }}" class="campo w-44"></div>
         <button class="btn-marca">Ver reporte</button>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltraPorSucursal;
 use App\Models\Cotizacion;
 use App\Models\OrdenServicio;
 use App\Models\Pago;
@@ -16,28 +17,38 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReporteWebController extends Controller
 {
+    use FiltraPorSucursal;
+
     public function index(Request $request): View
     {
         [$desde, $hasta] = $this->rango($request);
         $tallerId = (int) $request->user()->taller_id;
-        $cierres = $this->cierres($desde, $hasta, $tallerId);
+        $sucursalId = $this->sucursalElegida($request);
+        $enSucursal = fn ($q) => $q->when($sucursalId, fn ($c) => $c->where('sucursal_id', $sucursalId));
+        $cierres = $this->cierres($desde, $hasta, $tallerId, $sucursalId);
 
-        $aceptadas = Cotizacion::query()->whereBetween('created_at', [$desde, $hasta])->whereIn('estado', Cotizacion::APROBADAS)->count();
-        $respondidas = $aceptadas + Cotizacion::query()->whereBetween('created_at', [$desde, $hasta])->where('estado', Cotizacion::RECHAZADA)->count();
+        $aceptadas = Cotizacion::query()->tap($enSucursal)->whereBetween('created_at', [$desde, $hasta])->whereIn('estado', Cotizacion::APROBADAS)->count();
+        $respondidas = $aceptadas + Cotizacion::query()->tap($enSucursal)->whereBetween('created_at', [$desde, $hasta])->where('estado', Cotizacion::RECHAZADA)->count();
 
-        $sesiones = SesionTrabajo::query()->whereNotNull('fin')->whereBetween('inicio', [$desde, $hasta])->get();
+        $sesiones = SesionTrabajo::query()
+            ->when($sucursalId, fn ($q) => $q->whereHas('orden', fn ($o) => $o->where('sucursal_id', $sucursalId)))
+            ->whereNotNull('fin')->whereBetween('inicio', [$desde, $hasta])->get();
         $nombres = Usuario::query()->whereIn('id', $sesiones->pluck('tecnico_id')->unique())->get(['id', 'nombres', 'apellidos'])
             ->mapWithKeys(fn (Usuario $u) => [$u->id => trim($u->nombres.' '.$u->apellidos)]);
 
         return view('reportes.index', [
             'desde' => $desde,
             'hasta' => $hasta,
-            'ingresadas' => OrdenServicio::query()->whereBetween('created_at', [$desde, $hasta])->count(),
-            'entregadas' => OrdenServicio::query()->where('estado', OrdenServicio::ESTADO_ENTREGADO)->whereBetween('updated_at', [$desde, $hasta])->count(),
-            'cobrado' => round((float) Pago::query()->where('anulado', false)->whereBetween('fecha', [$desde, $hasta])->sum('monto'), 2),
+            'ingresadas' => OrdenServicio::query()->tap($enSucursal)->whereBetween('created_at', [$desde, $hasta])->count(),
+            'entregadas' => OrdenServicio::query()->tap($enSucursal)->where('estado', OrdenServicio::ESTADO_ENTREGADO)->whereBetween('updated_at', [$desde, $hasta])->count(),
+            'cobrado' => round((float) Pago::query()
+                ->when($sucursalId, fn ($q) => $q->whereHas('orden', fn ($o) => $o->where('sucursal_id', $sucursalId)))
+                ->where('anulado', false)->whereBetween('fecha', [$desde, $hasta])->sum('monto'), 2),
             'aceptadas' => $aceptadas,
             'respondidas' => $respondidas,
             'cierres' => $cierres,
+            'sucursales' => $this->sucursalesParaFiltro(),
+            'sucursalId' => $sucursalId,
             'tecnicos' => $sesiones->groupBy('tecnico_id')->map(fn (Collection $g, $id) => [
                 'nombre' => $nombres[$id] ?? 'Técnico',
                 'minutos' => (int) $g->sum('minutos'),
@@ -50,7 +61,7 @@ class ReporteWebController extends Controller
     public function cierresCsv(Request $request): StreamedResponse
     {
         [$desde, $hasta] = $this->rango($request);
-        $cierres = $this->cierres($desde, $hasta, (int) $request->user()->taller_id);
+        $cierres = $this->cierres($desde, $hasta, (int) $request->user()->taller_id, $this->sucursalElegida($request));
 
         return response()->streamDownload(function () use ($cierres) {
             $salida = fopen('php://output', 'w');
@@ -85,12 +96,13 @@ class ReporteWebController extends Controller
         return $hasta->lt($desde) ? [$hasta->copy()->startOfDay(), $desde->copy()->endOfDay()] : [$desde, $hasta];
     }
 
-    private function cierres(Carbon $desde, Carbon $hasta, int $tallerId): Collection
+    private function cierres(Carbon $desde, Carbon $hasta, int $tallerId, ?int $sucursalId): Collection
     {
         $ordenes = OrdenServicio::query()
             ->where('estado', OrdenServicio::ESTADO_ENTREGADO)
             ->whereBetween('updated_at', [$desde, $hasta])
             ->whereHas('cotizacion')
+            ->when($sucursalId, fn ($q) => $q->where('sucursal_id', $sucursalId))
             ->with('cotizacion')
             ->orderBy('id')
             ->get();

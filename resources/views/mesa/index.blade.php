@@ -11,9 +11,11 @@
     <x-slot name="header">Mesa de trabajo</x-slot>
     @if ($puedeElegir)
         <x-slot name="acciones">
-            <a href="{{ route('mesa.index', $soloMias ? [] : ['mias' => 1]) }}" class="btn-secundario">{{ $soloMias ? 'Ver todo el taller' : 'Ver solo las mías' }}</a>
+            <a href="{{ route('mesa.index', array_filter(['mias' => $soloMias ? null : 1, 'sucursal' => $sucursalId])) }}" class="btn-secundario">{{ $soloMias ? 'Ver todo el taller' : 'Ver solo las mías' }}</a>
         </x-slot>
     @endif
+    <div class="mb-4 flex justify-end"><x-filtro-sucursal :sucursales="$sucursales" :actual="$sucursalId" /></div>
+
 
     <section class="relative overflow-hidden rounded-lg bg-plomo-900 p-5 text-white sm:p-6">
         <div class="fondo-rejilla absolute inset-0 opacity-40" aria-hidden="true"></div>
@@ -65,7 +67,8 @@
                                     <span class="insignia border-peligro/40 bg-peligro/10 text-peligro">▲ Urgente</span>
                                 @endif
                             </div>
-                            <p class="mt-1 font-semibold">{{ trim(($o->equipo->modelo->marca->nombre ?? '').' '.($o->equipo->modelo->nombre ?? '')) ?: 'Equipo' }}</p>
+                            <p class="mt-1 text-xs font-semibold text-plomo-600">{{ $o->sucursal->nombre ?? '' }}</p>
+                            <p class="font-semibold">{{ trim(($o->equipo->modelo->marca->nombre ?? '').' '.($o->equipo->modelo->nombre ?? '')) ?: 'Equipo' }}</p>
                             <p class="text-sm text-plomo-600">{{ \Illuminate\Support\Str::limit($o->falla_reportada, 70) }}</p>
                             <p class="mt-2 flex items-center justify-between text-xs text-plomo-600">
                                 <span>{{ trim(($o->cliente->nombres ?? '').' '.($o->cliente->apellidos ?? '')) ?: '—' }}</span>

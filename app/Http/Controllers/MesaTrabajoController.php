@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltraPorSucursal;
 use App\Models\OrdenServicio;
 use App\Models\SesionTrabajo;
 use Illuminate\Contracts\View\View;
@@ -9,6 +10,8 @@ use Illuminate\Http\Request;
 
 class MesaTrabajoController extends Controller
 {
+    use FiltraPorSucursal;
+
     /** Columnas del tablero, en el orden en que avanza una reparación. */
     public const COLUMNAS = [
         OrdenServicio::ESTADO_RECIBIDO,
@@ -24,8 +27,11 @@ class MesaTrabajoController extends Controller
         $soloMias = $request->boolean('mias')
             || (! $usuario->tienePermiso('ordenes.asignar') && ! $usuario->tienePermiso('ordenes.crear'));
 
+        $sucursalId = $this->sucursalElegida($request);
+
         $ordenes = OrdenServicio::query()
-            ->with(['cliente', 'equipo.modelo.marca'])
+            ->with(['cliente', 'sucursal', 'equipo.modelo.marca'])
+            ->when($sucursalId, fn ($q) => $q->where('sucursal_id', $sucursalId))
             ->whereIn('estado', self::COLUMNAS)
             ->when($soloMias, fn ($q) => $q->where('tecnico_id', $usuario->id))
             ->get()
@@ -49,6 +55,8 @@ class MesaTrabajoController extends Controller
             'columnas' => self::COLUMNAS,
             'ordenes' => $ordenes,
             'soloMias' => $soloMias,
+            'sucursales' => $this->sucursalesParaFiltro(),
+            'sucursalId' => $sucursalId,
             'puedeElegir' => $usuario->tienePermiso('ordenes.asignar') || $usuario->tienePermiso('ordenes.crear'),
             'sesion' => $sesion,
             'segundosSesion' => $sesion ? max(0, (int) $sesion->inicio->diffInSeconds(now())) : 0,

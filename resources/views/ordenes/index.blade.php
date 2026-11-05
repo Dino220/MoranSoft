@@ -1,7 +1,10 @@
 <x-app-layout titulo="Órdenes de servicio">
     <x-slot name="header">Órdenes de servicio</x-slot>
+    <div class="mb-4 flex justify-end"><x-filtro-sucursal :sucursales="$sucursales" :actual="$sucursalId" /></div>
+
 
     <form method="GET" class="mb-4 flex flex-wrap items-end gap-3">
+        <input type="hidden" name="sucursal" value="{{ $sucursalId }}">
         <div>
             <label for="q" class="etiqueta">Número de orden</label>
             <input id="q" name="q" value="{{ $buscar }}" class="campo w-48" placeholder="Ej. OS-0001">

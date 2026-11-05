@@ -8,6 +8,8 @@
 @endphp
 <x-app-layout titulo="Panel">
     <x-slot name="header">Panel</x-slot>
+    <div class="mb-4 flex justify-end"><x-filtro-sucursal :sucursales="$sucursales" :actual="$sucursalId" /></div>
+
 
     <section class="relative overflow-hidden rounded-lg bg-marca-oscuro p-6 text-white sm:p-8">
         <div class="fondo-rejilla absolute inset-0" aria-hidden="true"></div>

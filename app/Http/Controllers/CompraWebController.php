@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltraPorSucursal;
 use App\Models\Compra;
 use DomainException;
 use Illuminate\Contracts\View\View;
@@ -10,17 +11,24 @@ use Illuminate\Http\Request;
 
 class CompraWebController extends Controller
 {
+    use FiltraPorSucursal;
+
     public function index(Request $request): View
     {
         $estado = in_array($request->query('estado'), [Compra::BORRADOR, Compra::RECIBIDA, Compra::ANULADA], true) ? $request->query('estado') : null;
 
+        $sucursalId = $this->sucursalElegida($request);
+
         return view('compras.index', [
             'compras' => Compra::with(['proveedor', 'sucursal'])
+                ->when($sucursalId, fn ($q) => $q->where('sucursal_id', $sucursalId))
                 ->when($estado, fn ($q) => $q->where('estado', $estado))
                 ->latest('id')
                 ->paginate(15)
                 ->withQueryString(),
             'estado' => $estado,
+            'sucursales' => $this->sucursalesParaFiltro(),
+            'sucursalId' => $sucursalId,
         ]);
     }
 

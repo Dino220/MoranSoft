@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltraPorSucursal;
 use App\Models\Cotizacion;
 use App\Models\CotizacionDetalle;
 use App\Models\Equipo;
@@ -17,17 +18,27 @@ use Illuminate\Validation\Rule;
 
 class CotizacionWebController extends Controller
 {
+    use FiltraPorSucursal;
+
     public function index(Request $request): View
     {
         $estado = $request->query('estado');
 
+        $sucursalId = $this->sucursalElegida($request);
+
         $cotizaciones = Cotizacion::with('cliente')
+            ->when($sucursalId, fn ($q) => $q->where('sucursal_id', $sucursalId))
             ->when($estado, fn ($q) => $q->where('estado', $estado))
             ->latest('id')
             ->paginate(15)
             ->withQueryString();
 
-        return view('cotizaciones.index', compact('cotizaciones', 'estado'));
+        return view('cotizaciones.index', [
+            'cotizaciones' => $cotizaciones,
+            'estado' => $estado,
+            'sucursales' => $this->sucursalesParaFiltro(),
+            'sucursalId' => $sucursalId,
+        ]);
     }
 
     public function crear(Request $request, ParametrosTaller $parametros): View
