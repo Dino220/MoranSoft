@@ -11,6 +11,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReporteWebController;
 use App\Http\Controllers\SeguimientoController;
 use App\Http\Controllers\SeguimientoWebController;
+use App\Http\Controllers\SucursalWebController;
 use App\Http\Controllers\UsuarioWebController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +64,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}', [CompraWebController::class, 'show'])->whereNumber('id')->name('show');
         Route::post('/{id}/recibir', [CompraWebController::class, 'recibir'])->whereNumber('id')->name('recibir');
         Route::post('/{id}/anular', [CompraWebController::class, 'anular'])->whereNumber('id')->name('anular');
+    });
+
+    Route::middleware('permiso:parametros.editar')->prefix('sucursales')->name('sucursales.')->group(function () {
+        Route::get('/', [SucursalWebController::class, 'index'])->name('index');
+        Route::get('/nueva', [SucursalWebController::class, 'create'])->name('create');
+        Route::post('/', [SucursalWebController::class, 'store'])->name('store');
+        Route::get('/{id}/editar', [SucursalWebController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [SucursalWebController::class, 'update'])->whereNumber('id')->name('update');
+        Route::post('/{id}/activo', [SucursalWebController::class, 'alternarActivo'])->whereNumber('id')->name('activo');
     });
 
     Route::middleware('permiso:usuarios.gestionar')->prefix('usuarios')->name('usuarios.')->group(function () {

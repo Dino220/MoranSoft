@@ -6,6 +6,7 @@
         ['ruta' => 'ordenes.index', 'patron' => 'ordenes.*', 'texto' => 'Órdenes de servicio', 'permisos' => ['ordenes.crear', 'ordenes.cambiar_estado', 'ordenes.asignar', 'mesa.operar'], 'icono' => 'M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01'],
         ['ruta' => 'cotizaciones.index', 'patron' => 'cotizaciones.*', 'texto' => 'Cotizaciones', 'permisos' => ['cotizacion.emitir'], 'icono' => 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6'],
         ['ruta' => 'compras.index', 'patron' => 'compras.*', 'texto' => 'Compras', 'permisos' => ['compras.registrar'], 'icono' => 'M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-2 4h13M9 21a1 1 0 100-2 1 1 0 000 2zM17 21a1 1 0 100-2 1 1 0 000 2z'],
+        ['ruta' => 'sucursales.index', 'patron' => 'sucursales.*', 'texto' => 'Sucursales', 'permisos' => ['parametros.editar'], 'icono' => 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01'],
         ['ruta' => 'usuarios.index', 'patron' => 'usuarios.*', 'texto' => 'Usuarios', 'permisos' => ['usuarios.gestionar'], 'icono' => 'M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87m6-5.13a3 3 0 11-6 0 3 3 0 016 0zm6 2a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
         ['ruta' => 'reportes.index', 'patron' => 'reportes.*', 'texto' => 'Reportes', 'permisos' => ['reportes.ver'], 'icono' => 'M4 20h16M7 16V9M12 16V5M17 16v-4'],
         ['ruta' => 'inventario.index', 'patron' => 'inventario.*', 'texto' => 'Inventario', 'permisos' => ['inventario.ver'], 'icono' => 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'],
