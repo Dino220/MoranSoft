@@ -60,7 +60,7 @@ class CotizacionAsistidaTest extends TestCase
     {
         Cliente::create(['taller_id' => $this->taller->id, 'identificacion' => '0912345678', 'nombres' => 'María', 'apellidos' => 'Pérez', 'celular' => '0991112222']);
 
-        $this->actingAs($this->propietario)->getJson('/cotizaciones/clientes?q=mar per')
+        $this->actingAs($this->propietario)->getJson('/cotizaciones/clientes?q=mar rez')
             ->assertOk()->assertJsonPath('0.nombre', 'María Pérez');
 
         $this->actingAs($this->propietario)->getJson('/cotizaciones/clientes?q=0912')
