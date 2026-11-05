@@ -7,6 +7,7 @@ use App\Models\Cliente;
 use App\Models\Cotizacion;
 use App\Models\CotizacionDetalle;
 use App\Models\Equipo;
+use App\Models\InsumoBase;
 use App\Models\Marca;
 use App\Models\ModeloEquipo;
 use App\Models\Producto;
@@ -368,6 +369,7 @@ class CotizacionWebController extends Controller
             'cotizacion' => $cotizacion,
             'servicios' => Servicio::orderBy('nombre')->get(),
             'itemsBuscables' => $this->itemsBuscables(),
+            'insumosBase' => InsumoBase::with('producto')->get(),
         ]);
     }
 

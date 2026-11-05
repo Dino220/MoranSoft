@@ -65,6 +65,18 @@
         </div>
 
         <div class="space-y-6">
+            @if ($insumosBase->isNotEmpty())
+                <section class="panel p-5">
+                    <h2 class="font-semibold">Insumos base incluidos</h2>
+                    <p class="mt-1 text-sm text-tinta-suave">El precio de cada servicio ya suma estos consumibles:</p>
+                    <ul class="mt-2 space-y-1 text-sm">
+                        @foreach ($insumosBase as $i)
+                            <li class="flex justify-between"><span>{{ $i->producto->nombre ?? '—' }}</span><span class="font-mono">{{ rtrim(rtrim(number_format((float) $i->cantidad, 2), '0'), '.') }} {{ $i->producto->unidad ?? '' }}</span></li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
             @if ($borrador)
                 <section class="panel panel-quieto p-5">
                     <h2 class="font-semibold">Agregar línea</h2>

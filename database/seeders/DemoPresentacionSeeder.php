@@ -18,9 +18,10 @@ use App\Models\Pago;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Rol;
-use App\Models\SesionTrabajo;
+use App\Models\InsumoBase;
 use App\Models\Servicio;
 use App\Models\ServicioInsumo;
+use App\Models\SesionTrabajo;
 use App\Models\Sucursal;
 use App\Models\Taller;
 use App\Models\Usuario;
@@ -117,12 +118,15 @@ class DemoPresentacionSeeder extends Seeder
             'CAP-1000' => ['Capacitor 1000uF 25V', 0.4, 1.5, 60, 20, 8, 20],
             'WIFI-MOD' => ['Módulo Wi-Fi Smart TV', 9, 22, 7, 3, 6, 3],
             'CABLE-LVDS' => ['Cable LVDS', 3, 9, 3, 4, 10, 4],
+            'ESTANO' => ['Estaño para soldar', 0.06, 0.15, 800, 200, 400, 200],
+            'FLUX' => ['Flux en pasta', 0.05, 0.12, 500, 100, 300, 100],
+            'ALCOHOL-ISO' => ['Alcohol isopropílico', 0.01, 0.03, 2000, 500, 1000, 500],
         ];
 
         foreach ($catalogo as $codigo => [$nombre, $costo, $precio, $sm, $mm, $sn, $mn]) {
             $producto = Producto::updateOrCreate(
                 ['taller_id' => $this->taller->id, 'codigo' => $codigo],
-                ['nombre' => $nombre, 'unidad' => 'unidad', 'precio_venta' => $precio, 'iva_porcentaje' => 15, 'requiere_serie' => false, 'activo' => true],
+                ['nombre' => $nombre, 'unidad' => ['ESTANO' => 'g', 'FLUX' => 'g', 'ALCOHOL-ISO' => 'ml'][$codigo] ?? 'unidad', 'precio_venta' => $precio, 'iva_porcentaje' => 15, 'requiere_serie' => false, 'activo' => true],
             );
 
             foreach (['MAT' => [$sm, $mm], 'NOR' => [$sn, $mn]] as $cod => [$stock, $min]) {
@@ -134,7 +138,7 @@ class DemoPresentacionSeeder extends Seeder
                 $this->lotes[$cod][$codigo] = InventarioLote::create([
                     'taller_id' => $this->taller->id, 'sucursal_id' => $sucursal->id, 'producto_id' => $producto->id,
                     'proveedor_id' => $proveedor->id, 'referencia_compra' => 'INICIAL', 'costo_unitario' => $costo,
-                    'cantidad_inicial' => 100, 'cantidad_disponible' => max(0, $stock), 'fecha_ingreso' => now()->subMonths(2),
+                    'cantidad_inicial' => max(100, $stock), 'cantidad_disponible' => max(0, $stock), 'fecha_ingreso' => now()->subMonths(2),
                 ]);
             }
         }
@@ -145,6 +149,14 @@ class DemoPresentacionSeeder extends Seeder
      */
     private function insumosDeServicios(): void
     {
+        foreach (['ESTANO' => 20, 'FLUX' => 10, 'ALCOHOL-ISO' => 30] as $codigo => $cantidad) {
+            $pr = Producto::query()->where('taller_id', $this->taller->id)->where('codigo', $codigo)->first();
+
+            if ($pr) {
+                InsumoBase::updateOrCreate(['taller_id' => $this->taller->id, 'producto_id' => $pr->id], ['cantidad' => $cantidad]);
+            }
+        }
+
         foreach (['SRV-FUENTE' => 'FUE-32', 'SRV-TCON' => 'TCON-43', 'SRV-BACKLIGHT' => 'BAR-LED50', 'SRV-MAIN' => 'MAIN-55', 'SRV-AUDIO' => 'PAR-8', 'SRV-SMART' => 'WIFI-MOD', 'SRV-HDMI' => 'CABLE-LVDS'] as $servicio => $producto) {
             $sv = Servicio::query()->where('taller_id', $this->taller->id)->where('codigo', $servicio)->first();
             $pr = Producto::query()->where('taller_id', $this->taller->id)->where('codigo', $producto)->first();

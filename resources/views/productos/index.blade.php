@@ -1,6 +1,9 @@
 <x-app-layout titulo="Productos">
     <x-slot name="header">Productos</x-slot>
-    <x-slot name="acciones"><a href="{{ route('productos.create') }}" class="btn-primario brilla">Nuevo producto</a></x-slot>
+    <x-slot name="acciones">
+        @if (auth()->user()->tienePermiso('servicios.gestionar'))<a href="{{ route('insumos-base.index') }}" class="btn-secundario">Insumos base</a>@endif
+        <a href="{{ route('productos.create') }}" class="btn-primario brilla">Nuevo producto</a>
+    </x-slot>
 
     <form method="GET" class="mb-4 flex flex-wrap items-end gap-3">
         <div><label for="q" class="etiqueta">Buscar</label><input id="q" name="q" value="{{ $buscar }}" class="campo w-64" placeholder="Código o nombre"></div>

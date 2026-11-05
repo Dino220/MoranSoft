@@ -4,6 +4,7 @@ use App\Http\Controllers\CompraWebController;
 use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\CotizacionWebController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InsumoBaseWebController;
 use App\Http\Controllers\InventarioWebController;
 use App\Http\Controllers\MesaTrabajoController;
 use App\Http\Controllers\OrdenWebController;
@@ -67,6 +68,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}', [CompraWebController::class, 'show'])->whereNumber('id')->name('show');
         Route::post('/{id}/recibir', [CompraWebController::class, 'recibir'])->whereNumber('id')->name('recibir');
         Route::post('/{id}/anular', [CompraWebController::class, 'anular'])->whereNumber('id')->name('anular');
+    });
+
+    Route::middleware('permiso:servicios.gestionar')->prefix('insumos-base')->name('insumos-base.')->group(function () {
+        Route::get('/', [InsumoBaseWebController::class, 'index'])->name('index');
+        Route::post('/', [InsumoBaseWebController::class, 'store'])->name('store');
+        Route::delete('/{id}', [InsumoBaseWebController::class, 'destroy'])->whereNumber('id')->name('destroy');
     });
 
     Route::middleware('permiso:compras.registrar,inventario.ajustar')->prefix('productos')->name('productos.')->group(function () {

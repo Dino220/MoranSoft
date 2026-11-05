@@ -137,7 +137,7 @@
         {{-- 3. Falla --}}
         <section class="panel panel-quieto p-6">
             <h2 class="font-semibold"><span class="mr-2 inline-flex size-6 items-center justify-center rounded-full bg-marca text-xs text-white">3</span>¿Qué falla tiene?</h2>
-            <p class="mt-1 text-sm text-plomo-600">Elija la más parecida: se agrega el servicio sugerido con un precio estimado que usted puede cambiar después.</p>
+            <p class="mt-1 text-sm text-plomo-600">Elija la más parecida: se agrega el servicio sugerido con un precio estimado (ya incluye repuesto, mano de obra e insumos base como estaño y flux) que usted puede cambiar después.</p>
 
             <input type="hidden" name="regla_id" :value="regla || ''">
 
