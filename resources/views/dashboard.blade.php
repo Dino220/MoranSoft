@@ -168,6 +168,22 @@
         @endif
     </div>
 
+    @if ($sinActualizar !== null && $sinActualizar['ordenes']->isNotEmpty())
+        <section class="panel panel-quieto mb-6 border-alerta p-5">
+            <h2 class="font-semibold text-[#8a5a00]">⚠ Órdenes sin actualizar hace más de {{ $sinActualizar['horas'] }} horas</h2>
+            <p class="text-sm text-plomo-600">Su estado no cambia desde entonces. Hable con el técnico para saber qué pasó.</p>
+            <ul class="mt-3 divide-y divide-borde text-sm">
+                @foreach ($sinActualizar['ordenes'] as $o)
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <span><a href="{{ route('ordenes.show', $o->id) }}" class="font-mono font-medium text-acento-oscuro hover:underline">{{ $o->numero }}</a>
+                            · {{ trim(($o->equipo->modelo->marca->nombre ?? '').' '.($o->equipo->modelo->nombre ?? '')) ?: 'Equipo' }}</span>
+                        <span class="text-tinta-suave">{{ $o->nombre_tecnico ?? 'Sin técnico asignado' }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section class="panel p-5">
             <h2 class="font-semibold">Cobros por semana</h2>

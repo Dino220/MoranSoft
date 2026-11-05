@@ -27,6 +27,7 @@ class ParametrosTaller
         'stock_minimo_defecto' => 2,
         'margen_servicios_porcentaje' => 30,
         'margen_minimo_porcentaje' => 0,
+        'horas_alerta_orden_sin_cambios' => 24,
     ];
 
     /**

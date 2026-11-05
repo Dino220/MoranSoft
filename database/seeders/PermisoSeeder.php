@@ -32,7 +32,7 @@ class PermisoSeeder extends Seeder
             ['bodega', 'compras.registrar', 'Registrar compras'],
             ['bodega', 'requisiciones.solicitar', 'Solicitar materiales'],
             ['bodega', 'requisiciones.aprobar', 'Aprobar y despachar requisiciones'],
-            ['bodega', 'guias.emitir', 'Emitir y recibir guías de remisión'],
+            ['bodega', 'guias.emitir', 'Emitir y recibir traslados entre sucursales'],
             ['caja', 'pagos.registrar', 'Registrar cobros y comprobantes'],
             ['reportes', 'reportes.ver', 'Generar reportes gerenciales'],
             ['agente', 'reglas.gestionar', 'Administrar la base de reglas del agente'],

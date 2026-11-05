@@ -63,7 +63,7 @@ class OrdenWebController extends Controller
             'siguientes' => OrdenServicio::TRANSICIONES[$orden->estado] ?? [],
             'tecnico' => $orden->tecnico_id ? Usuario::find($orden->tecnico_id) : null,
             'tecnicos' => $usuario->tienePermiso('ordenes.asignar')
-                ? Usuario::where('activo', true)->orderBy('nombres')->get()
+                ? Usuario::where('activo', true)->whereHas('rol', fn ($q) => $q->where('nombre', 'TECNICO'))->orderBy('nombres')->get()
                 : collect(),
             'insumosBase' => InsumoBase::with('producto')->get(),
             'solicitudesInsumo' => SolicitudInsumo::with(['producto', 'solicitante'])->where('orden_servicio_id', $orden->id)->latest('id')->get(),

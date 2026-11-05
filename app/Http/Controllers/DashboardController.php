@@ -7,8 +7,10 @@ use App\Models\Cotizacion;
 use App\Models\InventarioSucursal;
 use App\Models\OrdenServicio;
 use App\Models\Pago;
+use App\Models\Taller;
 use App\Models\Usuario;
 use App\Services\CierresDeTrabajo;
+use App\Services\ParametrosTaller;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -47,12 +49,38 @@ class DashboardController extends Controller
             'semanas' => $this->ingresosPorSemana($sucursalId),
             'carga' => $this->cargaPorTecnico($sucursalId),
             'aprobacion' => $this->aprobacion($sucursalId),
+            'sinActualizar' => $usuario->tienePermiso('ordenes.asignar') ? $this->ordenesSinActualizar($usuario->taller_id, $sucursalId) : null,
             'stockBajo' => $usuario->tienePermiso('inventario.ver')
                 ? InventarioSucursal::whereColumn('stock', '<=', 'stock_minimo')->tap($enSucursal)->count()
                 : null,
             'sucursales' => $this->sucursalesParaFiltro(),
             'sucursalId' => $sucursalId,
         ]);
+    }
+
+    /**
+     * Órdenes en trabajo cuyo estado no cambia hace más horas de las que el dueño definió.
+     *
+     * @return array{horas: int, ordenes: Collection<int, OrdenServicio>}
+     */
+    private function ordenesSinActualizar(int $tallerId, ?int $sucursalId): array
+    {
+        $horas = (int) app(ParametrosTaller::class)->obtener(Taller::findOrFail($tallerId), 'horas_alerta_orden_sin_cambios');
+        $limite = now()->subHours($horas);
+
+        $ordenes = OrdenServicio::query()
+            ->whereIn('estado', [OrdenServicio::ESTADO_RECIBIDO, OrdenServicio::ESTADO_EN_DIAGNOSTICO, OrdenServicio::ESTADO_EN_REPARACION])
+            ->when($sucursalId, fn ($q) => $q->where('sucursal_id', $sucursalId))
+            ->whereDoesntHave('historial', fn ($q) => $q->where('fecha', '>=', $limite))
+            ->with('equipo.modelo.marca')
+            ->oldest('id')
+            ->limit(6)
+            ->get();
+
+        $tecnicos = Usuario::query()->whereIn('id', $ordenes->pluck('tecnico_id')->filter())->pluck('nombres', 'id');
+        $ordenes->each(fn (OrdenServicio $o) => $o->setAttribute('nombre_tecnico', $tecnicos[$o->tecnico_id] ?? null));
+
+        return ['horas' => $horas, 'ordenes' => $ordenes];
     }
 
     /**

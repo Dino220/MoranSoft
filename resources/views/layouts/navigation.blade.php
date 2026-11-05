@@ -10,6 +10,7 @@
         ['ruta' => 'compras.index', 'patron' => 'compras.*', 'texto' => 'Compras', 'permisos' => ['compras.registrar'], 'icono' => 'M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-2 4h13M9 21a1 1 0 100-2 1 1 0 000 2zM17 21a1 1 0 100-2 1 1 0 000 2z'],
         ['ruta' => 'sucursales.index', 'patron' => 'sucursales.*', 'texto' => 'Sucursales', 'permisos' => ['parametros.editar'], 'icono' => 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01'],
         ['ruta' => 'usuarios.index', 'patron' => 'usuarios.*', 'texto' => 'Usuarios', 'permisos' => ['usuarios.gestionar'], 'icono' => 'M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87m6-5.13a3 3 0 11-6 0 3 3 0 016 0zm6 2a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
+        ['ruta' => 'equilibrio.index', 'patron' => 'equilibrio.*', 'texto' => 'Punto de equilibrio', 'permisos' => ['reportes.ver'], 'icono' => 'M12 3v18M5 8l-2 6a3 3 0 006 0L7 8m10 0l-2 6a3 3 0 006 0l-2-6M5 8h14'],
         ['ruta' => 'reportes.index', 'patron' => 'reportes.*', 'texto' => 'Reportes', 'permisos' => ['reportes.ver'], 'icono' => 'M4 20h16M7 16V9M12 16V5M17 16v-4'],
         ['ruta' => 'inventario.index', 'patron' => 'inventario.*', 'texto' => 'Inventario', 'permisos' => ['inventario.ver'], 'icono' => 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'],
     ];

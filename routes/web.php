@@ -5,6 +5,7 @@ use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\CosteoWebController;
 use App\Http\Controllers\CotizacionWebController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EquilibrioWebController;
 use App\Http\Controllers\InsumoBaseWebController;
 use App\Http\Controllers\InventarioWebController;
 use App\Http\Controllers\MesaTrabajoController;
@@ -57,6 +58,10 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/mesa', MesaTrabajoController::class)->middleware('permiso:mesa.operar')->name('mesa.index');
+
+    Route::get('/equilibrio', [EquilibrioWebController::class, 'index'])->middleware('permiso:reportes.ver')->name('equilibrio.index');
+    Route::post('/equilibrio', [EquilibrioWebController::class, 'store'])->middleware('permiso:parametros.editar')->name('equilibrio.store');
+    Route::delete('/equilibrio/{id}', [EquilibrioWebController::class, 'destroy'])->whereNumber('id')->middleware('permiso:parametros.editar')->name('equilibrio.destroy');
 
     Route::middleware('permiso:reportes.ver')->prefix('reportes')->name('reportes.')->group(function () {
         Route::get('/', [ReporteWebController::class, 'index'])->name('index');
