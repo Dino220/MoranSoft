@@ -88,6 +88,9 @@ class SucursalWebController extends Controller
      */
     private function validar(Request $request, ?Sucursal $sucursal): array
     {
+        // El código se guarda en mayúsculas; se normaliza antes de validar para detectar repetidos como "mat" y "MAT".
+        $request->merge(['codigo' => strtoupper(trim((string) $request->input('codigo')))]);
+
         $datos = $request->validate([
             'codigo' => [
                 'required', 'string', 'max:10', 'alpha_dash',
@@ -102,7 +105,6 @@ class SucursalWebController extends Controller
             'codigo.alpha_dash' => 'El código solo puede tener letras, números y guiones.',
         ]);
 
-        $datos['codigo'] = strtoupper($datos['codigo']);
         $datos['es_matriz'] = $request->boolean('es_matriz');
 
         return $datos;
