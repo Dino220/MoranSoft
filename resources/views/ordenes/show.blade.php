@@ -49,6 +49,8 @@
         </div>
 
         <div class="space-y-6">
+            @include('ordenes.partials.insumos')
+
             @if (count($siguientes) > 0 && auth()->user()->tienePermiso('ordenes.cambiar_estado'))
                 <section class="panel p-5">
                     <h2 class="font-semibold">Cambiar estado</h2>

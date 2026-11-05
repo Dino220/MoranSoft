@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\InsumoBase;
 use App\Models\Producto;
+use App\Models\SolicitudInsumo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,6 +16,7 @@ class InsumoBaseWebController extends Controller
         $base = InsumoBase::with('producto')->get()->sortBy(fn ($i) => $i->producto->nombre ?? '');
 
         return view('insumos-base.index', [
+            'pendientes' => SolicitudInsumo::with(['producto', 'solicitante', 'orden'])->where('estado', SolicitudInsumo::PENDIENTE)->oldest('id')->get(),
             'base' => $base,
             'productos' => Producto::where('activo', true)->whereNotIn('id', $base->pluck('producto_id'))->orderBy('nombre')->get(['id', 'codigo', 'nombre', 'unidad']),
         ]);

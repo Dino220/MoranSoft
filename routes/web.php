@@ -11,6 +11,7 @@ use App\Http\Controllers\OrdenWebController;
 use App\Http\Controllers\ProductoWebController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReporteWebController;
+use App\Http\Controllers\SolicitudInsumoWebController;
 use App\Http\Controllers\SeguimientoController;
 use App\Http\Controllers\SeguimientoWebController;
 use App\Http\Controllers\SucursalWebController;
@@ -69,6 +70,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/{id}/recibir', [CompraWebController::class, 'recibir'])->whereNumber('id')->name('recibir');
         Route::post('/{id}/anular', [CompraWebController::class, 'anular'])->whereNumber('id')->name('anular');
     });
+
+    Route::post('/ordenes/{id}/solicitudes-insumo', [SolicitudInsumoWebController::class, 'store'])
+        ->whereNumber('id')->middleware('permiso:mesa.operar,ordenes.cambiar_estado')->name('solicitudes-insumo.store');
+    Route::post('/solicitudes-insumo/{id}/aprobar', [SolicitudInsumoWebController::class, 'aprobar'])
+        ->whereNumber('id')->middleware('permiso:servicios.gestionar')->name('solicitudes-insumo.aprobar');
+    Route::post('/solicitudes-insumo/{id}/rechazar', [SolicitudInsumoWebController::class, 'rechazar'])
+        ->whereNumber('id')->middleware('permiso:servicios.gestionar')->name('solicitudes-insumo.rechazar');
 
     Route::middleware('permiso:servicios.gestionar')->prefix('insumos-base')->name('insumos-base.')->group(function () {
         Route::get('/', [InsumoBaseWebController::class, 'index'])->name('index');
