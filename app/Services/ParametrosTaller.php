@@ -32,6 +32,7 @@ class ParametrosTaller
         'dias_para_retirar' => 60,
         'bodegaje_diario' => 0.75,
         'cotizacion_mano_obra_incluida' => 1,
+        'reabastecer_aviso_porcentaje' => 25,
     ];
 
     /**

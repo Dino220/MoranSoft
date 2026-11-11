@@ -17,6 +17,7 @@ use App\Http\Controllers\MesaTrabajoController;
 use App\Http\Controllers\OrdenWebController;
 use App\Http\Controllers\ProductoWebController;
 use App\Http\Controllers\ProveedorWebController;
+use App\Http\Controllers\ReabastecimientoWebController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReporteWebController;
 use App\Http\Controllers\SeguimientoController;
@@ -171,6 +172,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/{id}/activo', [UsuarioWebController::class, 'alternarActivo'])->whereNumber('id')->name('activo');
     });
 
+    Route::get('/reabastecimiento', [ReabastecimientoWebController::class, 'index'])
+        ->middleware('permiso:inventario.ver')->name('reabastecimiento.index');
     Route::get('/inventario', [InventarioWebController::class, 'index'])
         ->middleware('permiso:inventario.ver')->name('inventario.index');
     Route::post('/inventario/{id}/ajustar', [InventarioWebController::class, 'ajustar'])
