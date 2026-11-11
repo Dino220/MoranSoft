@@ -30,10 +30,8 @@ class AgenteDiagnostico
         $texto = ' '.$this->normalizar(trim($orden->falla_reportada.' '.$orden->diagnostico)).' ';
         $tipoEquipoId = $this->tipoEquipoDe($orden);
 
-        $reglas = ReglaAgente::withoutGlobalScopes()
-            ->whereNull('deleted_at')
+        $reglas = ReglaAgente::visiblesParaTaller($orden->taller_id)
             ->where('activo', true)
-            ->where(fn ($consulta) => $consulta->whereNull('taller_id')->orWhere('taller_id', $orden->taller_id))
             ->where(fn ($consulta) => $consulta
                 ->whereNull('tipo_equipo_id')
                 ->when($tipoEquipoId, fn ($interna) => $interna->orWhere('tipo_equipo_id', $tipoEquipoId)))

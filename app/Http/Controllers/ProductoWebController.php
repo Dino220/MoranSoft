@@ -89,6 +89,7 @@ class ProductoWebController extends Controller
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'unidad' => ['required', 'string', 'max:20'],
             'precio_venta' => ['required', 'numeric', 'min:0', 'max:1000000'],
+            'mano_obra_incluida' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'iva_porcentaje' => ['required', 'numeric', 'min:0', 'max:100'],
         ], [
             'codigo.required' => 'Escriba un código, o elija una categoría con prefijo para que se genere solo.',

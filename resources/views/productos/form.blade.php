@@ -29,7 +29,7 @@
                 @error('nombre')<p class="mt-1 text-sm text-peligro">{{ $message }}</p>@enderror
             </div>
         </div>
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label for="unidad" class="etiqueta">Unidad</label>
                 <input id="unidad" name="unidad" value="{{ old('unidad', $producto->unidad ?? 'unidad') }}" required maxlength="20" class="campo">
@@ -38,6 +38,11 @@
                 <label for="precio_venta" class="etiqueta">Precio de venta ($)</label>
                 <input id="precio_venta" type="number" step="0.01" min="0" name="precio_venta" value="{{ old('precio_venta', $producto->precio_venta ?? '') }}" required class="campo">
                 @error('precio_venta')<p class="mt-1 text-sm text-peligro">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="mano_obra_incluida" class="etiqueta">Mano de obra incluida ($)</label>
+                <input id="mano_obra_incluida" type="number" step="0.01" min="0" name="mano_obra_incluida" value="{{ old('mano_obra_incluida', $producto->mano_obra_incluida ?? '') }}" class="campo" placeholder="Usa la de la categoría">
+                <p class="mt-1 text-xs text-plomo-600">Se suma a este repuesto al cotizar. Vacío = la de su categoría.</p>
             </div>
             <div>
                 <label for="iva_porcentaje" class="etiqueta">IVA (%)</label>

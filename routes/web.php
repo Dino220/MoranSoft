@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CompraWebController;
 use App\Http\Controllers\AmpliacionOrdenWebController;
+use App\Http\Controllers\CasoCotizacionWebController;
 use App\Http\Controllers\CategoriaProductoWebController;
 use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\CosteoWebController;
@@ -69,6 +70,16 @@ Route::middleware('auth')->group(function () {
         Route::delete('/evidencias/{id}', [EvidenciaWebController::class, 'destroy'])->whereNumber('id')->name('evidencias.destroy');
     });
 
+    Route::middleware('permiso:reglas.gestionar,servicios.gestionar')->prefix('casos')->name('casos.')->group(function () {
+        Route::get('/', [CasoCotizacionWebController::class, 'index'])->name('index');
+        Route::get('/nuevo', [CasoCotizacionWebController::class, 'create'])->name('create');
+        Route::post('/', [CasoCotizacionWebController::class, 'store'])->name('store');
+        Route::get('/{id}/editar', [CasoCotizacionWebController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [CasoCotizacionWebController::class, 'update'])->whereNumber('id')->name('update');
+        Route::post('/{id}/activo', [CasoCotizacionWebController::class, 'alternarActivo'])->whereNumber('id')->name('activo');
+        Route::delete('/{id}', [CasoCotizacionWebController::class, 'destroy'])->whereNumber('id')->name('destroy');
+    });
+
     Route::middleware('permiso:parametros.editar')->prefix('empresa')->name('empresa.')->group(function () {
         Route::get('/', [EmpresaWebController::class, 'edit'])->name('edit');
         Route::put('/', [EmpresaWebController::class, 'update'])->name('update');
@@ -123,6 +134,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permiso:compras.registrar,inventario.ajustar')->prefix('categorias')->name('categorias.')->group(function () {
         Route::get('/', [CategoriaProductoWebController::class, 'index'])->name('index');
         Route::post('/', [CategoriaProductoWebController::class, 'store'])->name('store');
+        Route::put('/{id}', [CategoriaProductoWebController::class, 'update'])->whereNumber('id')->name('update');
         Route::delete('/{id}', [CategoriaProductoWebController::class, 'destroy'])->whereNumber('id')->name('destroy');
     });
 

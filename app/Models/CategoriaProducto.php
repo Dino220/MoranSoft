@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['taller_id', 'nombre', 'prefijo'])]
+#[Fillable(['taller_id', 'nombre', 'prefijo', 'mano_obra_incluida'])]
 class CategoriaProducto extends Model
 {
     use Auditable, PerteneceAUnTaller;

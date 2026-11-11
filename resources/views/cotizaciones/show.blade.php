@@ -28,7 +28,7 @@
                         <tbody>
                             @foreach ($cotizacion->detalles as $d)
                                 <tr>
-                                    <td>{{ $d->descripcion }}</td>
+                                    <td>{{ $d->descripcion }}@if ((float) $d->mano_obra_incluida > 0)<span class="block text-xs text-plomo-600">incluye {{ $dinero($d->mano_obra_incluida) }} de mano de obra</span>@endif</td>
                                     <td class="num">{{ rtrim(rtrim(number_format((float) $d->cantidad, 2), '0'), '.') }}</td>
                                     <td class="num">{{ $dinero($d->precio_unitario) }}</td>
                                     <td class="num">{{ $dinero($d->subtotal) }}</td>
@@ -97,7 +97,7 @@
                 <section class="panel panel-quieto p-5">
                     <h2 class="font-semibold">Agregar línea</h2>
                     <form method="POST" action="{{ route('cotizaciones.lineas.agregar', $cotizacion->id) }}" class="mt-3 space-y-3"
-                        x-data="lineaNueva({ items: @js($itemsBuscables) })">
+                        x-data="lineaNueva({ items: @js($itemsBuscables), incluir: @js($incluirManoObra) })">
                         @csrf
                         <div class="relative">
                             <label for="buscar_item" class="etiqueta">Buscar servicio o repuesto</label>
@@ -109,7 +109,7 @@
                                     <li>
                                         <button type="button" class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-plomo-50" @click="elegir(it)">
                                             <span><span x-text="it.nombre"></span> <span class="text-xs text-plomo-600" x-text="it.etiqueta"></span></span>
-                                            <span class="font-mono text-xs" x-text="it.precio !== null ? '$' + Number(it.precio).toFixed(2) : 'costeo'"></span>
+                                            <span class="font-mono text-xs" x-text="it.precio !== null ? '$' + (Number(it.precio) + (incluir ? Number(it.mano_obra || 0) : 0)).toFixed(2) : 'costeo'"></span>
                                         </button>
                                     </li>
                                 </template>
@@ -117,6 +117,11 @@
                             <p class="mt-1 text-sm text-plomo-600">Si elige un servicio y deja el precio vacío, se usa el precio sugerido por el costeo.</p>
                         </div>
                         <input type="hidden" name="servicio_id" :value="servicioId">
+                        <input type="hidden" name="mano_obra_incluida" :value="incluir && tipo === 'repuesto' ? manoObra : 0">
+                        <label x-show="manoObra > 0" x-cloak class="flex items-start gap-2 text-sm">
+                            <input type="checkbox" x-model="incluir" @change="recalcular()" class="mt-0.5 h-4 w-4 rounded border-borde text-marca focus:ring-cielo">
+                            <span>Incluir <b x-text="'$' + Number(manoObra).toFixed(2)"></b> de mano de obra en el precio del repuesto</span>
+                        </label>
                         <div>
                             <label for="tipo" class="etiqueta">Tipo</label>
                             <select id="tipo" name="tipo" class="campo" x-model="tipo">
@@ -144,7 +149,7 @@
                     <script>
                         document.addEventListener('alpine:init', () => {
                             Alpine.data('lineaNueva', (cfg) => ({
-                                q: '', abierto: false, servicioId: '', tipo: 'repuesto', descripcion: '', precio: '',
+                                q: '', abierto: false, servicioId: '', tipo: 'repuesto', descripcion: '', precio: '', base: null, manoObra: 0, incluir: cfg.incluir,
                                 get coincidencias() {
                                     const t = this.q.trim().toLowerCase();
                                     const lista = t === '' ? cfg.items : cfg.items.filter(i => (i.nombre + ' ' + i.etiqueta).toLowerCase().includes(t));
@@ -153,8 +158,12 @@
                                 elegir(it) {
                                     this.servicioId = it.servicio_id ?? '';
                                     this.tipo = it.tipo; this.descripcion = it.nombre;
-                                    this.precio = it.precio !== null ? Number(it.precio).toFixed(2) : '';
+                                    this.base = it.precio; this.manoObra = Number(it.mano_obra || 0);
+                                    this.recalcular();
                                     this.q = it.nombre; this.abierto = false;
+                                },
+                                recalcular() {
+                                    this.precio = this.base !== null ? (Number(this.base) + (this.incluir ? this.manoObra : 0)).toFixed(2) : '';
                                 },
                             }));
                         });

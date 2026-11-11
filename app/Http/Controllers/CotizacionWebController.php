@@ -16,6 +16,7 @@ use App\Models\Servicio;
 use App\Models\Sucursal;
 use App\Models\Taller;
 use App\Models\TipoEquipo;
+use App\Services\ManoObraIncluida;
 use App\Services\ParametrosTaller;
 use DomainException;
 use Illuminate\Contracts\View\View;
@@ -79,19 +80,20 @@ class CotizacionWebController extends Controller
      */
     private function fallasFrecuentes(iterable $sucursales): array
     {
-        $servicios = Servicio::query()->where('activo', true)->get()->keyBy('codigo');
+        $taller = Taller::findOrFail(request()->user()->taller_id);
 
-        return ReglaAgente::query()->where('activo', true)->orderBy('prioridad')->orderBy('nombre')->get()
-            ->map(function (ReglaAgente $regla) use ($servicios, $sucursales) {
-                $servicio = $regla->servicio_codigo ? $servicios->get($regla->servicio_codigo) : null;
+        return ReglaAgente::visiblesParaTaller($taller->id)->where('activo', true)->orderBy('prioridad')->orderBy('nombre')->get()
+            ->map(function (ReglaAgente $regla) use ($sucursales, $taller) {
                 $precios = [];
                 $sinCosto = false;
+                $item = null;
 
-                if ($servicio !== null) {
-                    foreach ($sucursales as $sucursal) {
-                        $costeo = $servicio->costear($sucursal);
-                        $precios[$sucursal->id] = (float) $costeo['precio_sugerido'];
-                        $sinCosto = $sinCosto || ! empty($costeo['insumos_sin_costo']);
+                foreach ($sucursales as $sucursal) {
+                    $item = $this->lineaDeCaso($regla, $sucursal, $taller);
+
+                    if ($item !== null) {
+                        $precios[$sucursal->id] = $item['precio'];
+                        $sinCosto = $sinCosto || $item['sin_costo'];
                     }
                 }
 
@@ -100,11 +102,67 @@ class CotizacionWebController extends Controller
                     'nombre' => $regla->nombre,
                     'causa' => $regla->causa_probable,
                     'accion' => $regla->accion_sugerida,
-                    'servicio' => $servicio?->nombre,
+                    'servicio' => $item['descripcion'] ?? null,
+                    'modo' => $regla->modo_precio ?: ReglaAgente::MODO_SERVICIO,
                     'precios' => $precios,
                     'sin_costo' => $sinCosto,
                 ];
             })->values()->all();
+    }
+
+    /**
+     * La línea que el caso agrega a la cotización según su modo de precio: repuesto con mano de obra incluida,
+     * servicio calculado por costeo o tarifa fija. Devuelve null si el caso no tiene con qué armar un precio.
+     *
+     * @return array{descripcion: string, tipo: string, servicio_id: ?int, precio: float, mano_obra: float, sin_costo: bool}|null
+     */
+    private function lineaDeCaso(ReglaAgente $regla, Sucursal $sucursal, Taller $taller): ?array
+    {
+        $modo = $regla->modo_precio ?: ReglaAgente::MODO_SERVICIO;
+        $servicio = $regla->servicio_codigo ? Servicio::where('codigo', $regla->servicio_codigo)->where('activo', true)->first() : null;
+
+        if ($modo === ReglaAgente::MODO_FIJO && $regla->precio_fijo !== null) {
+            return [
+                'descripcion' => $servicio?->nombre ?? $regla->nombre,
+                'tipo' => 'mano_obra',
+                'servicio_id' => $servicio?->id,
+                'precio' => (float) $regla->precio_fijo,
+                'mano_obra' => 0.0,
+                'sin_costo' => false,
+            ];
+        }
+
+        if ($modo === ReglaAgente::MODO_REPUESTO && $regla->producto_sugerido_id) {
+            $producto = Producto::with('categoria')->find($regla->producto_sugerido_id);
+
+            if ($producto !== null) {
+                $precio = app(ManoObraIncluida::class)->precio($producto, $taller, $regla->mano_obra_incluida !== null ? (float) $regla->mano_obra_incluida : null);
+
+                return [
+                    'descripcion' => $producto->nombre,
+                    'tipo' => 'repuesto',
+                    'servicio_id' => null,
+                    'precio' => $precio['total'],
+                    'mano_obra' => $precio['mano_obra'],
+                    'sin_costo' => $precio['base'] <= 0,
+                ];
+            }
+        }
+
+        if ($servicio === null) {
+            return null;
+        }
+
+        $costeo = $servicio->costear($sucursal);
+
+        return [
+            'descripcion' => $servicio->nombre,
+            'tipo' => 'mano_obra',
+            'servicio_id' => $servicio->id,
+            'precio' => (float) $costeo['precio_sugerido'],
+            'mano_obra' => 0.0,
+            'sin_costo' => ! empty($costeo['insumos_sin_costo']),
+        ];
     }
 
     /**
@@ -243,18 +301,19 @@ class CotizacionWebController extends Controller
                 'observaciones' => $observaciones !== '' ? $observaciones : null,
             ]);
 
-            // La falla frecuente trae un servicio sugerido: se agrega ya con su precio estimado.
-            $servicio = $regla?->servicio_codigo ? Servicio::where('codigo', $regla->servicio_codigo)->first() : null;
+            // El caso elegido trae su línea con el precio ya armado (repuesto con mano de obra, servicio o tarifa fija).
+            $item = $regla !== null ? $this->lineaDeCaso($regla, $sucursal, Taller::findOrFail($tallerId)) : null;
 
-            if ($servicio !== null) {
+            if ($item !== null) {
                 CotizacionDetalle::create([
                     'taller_id' => $tallerId,
                     'cotizacion_id' => $cotizacion->id,
-                    'servicio_id' => $servicio->id,
-                    'tipo' => 'mano_obra',
-                    'descripcion' => $servicio->nombre,
+                    'servicio_id' => $item['servicio_id'],
+                    'tipo' => $item['tipo'],
+                    'descripcion' => $item['descripcion'],
                     'cantidad' => 1,
-                    'precio_unitario' => $servicio->costear($sucursal)['precio_sugerido'],
+                    'precio_unitario' => $item['precio'],
+                    'mano_obra_incluida' => $item['mano_obra'],
                     'descuento' => 0,
                     'iva_porcentaje' => app(ParametrosTaller::class)->obtener(Taller::findOrFail($tallerId), 'iva_porcentaje'),
                 ]);
@@ -309,6 +368,7 @@ class CotizacionWebController extends Controller
             'descripcion' => ['nullable', 'string', 'max:255'],
             'cantidad' => ['required', 'numeric', 'gt:0'],
             'precio_unitario' => ['nullable', 'numeric', 'min:0'],
+            'mano_obra_incluida' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $cotizacion = Cotizacion::findOrFail($id);
@@ -340,6 +400,7 @@ class CotizacionWebController extends Controller
             'descripcion' => $descripcion,
             'cantidad' => $datos['cantidad'],
             'precio_unitario' => $precio,
+            'mano_obra_incluida' => $servicio === null ? ($datos['mano_obra_incluida'] ?? 0) : 0,
             'descuento' => 0,
             'iva_porcentaje' => $parametros->obtener(Taller::findOrFail($cotizacion->taller_id), 'iva_porcentaje'),
         ]);
@@ -371,6 +432,7 @@ class CotizacionWebController extends Controller
             'itemsBuscables' => $this->itemsBuscables(),
             'costoServicios' => $this->costoDeServicios($cotizacion),
             'insumosBase' => InsumoBase::with('producto')->get(),
+            'incluirManoObra' => app(ManoObraIncluida::class)->activa(Taller::findOrFail($cotizacion->taller_id)),
         ]);
     }
 
@@ -407,16 +469,25 @@ class CotizacionWebController extends Controller
             'nombre' => $s->nombre,
             'etiqueta' => 'Servicio',
             'precio' => null,
+            'mano_obra' => 0,
         ]);
 
-        $productos = Producto::where('activo', true)->orderBy('nombre')->get(['id', 'codigo', 'nombre', 'precio_venta'])->map(fn (Producto $p) => [
-            'clave' => 'p'.$p->id,
-            'servicio_id' => null,
-            'tipo' => 'repuesto',
-            'nombre' => $p->nombre,
-            'etiqueta' => 'Repuesto · '.$p->codigo,
-            'precio' => (float) $p->precio_venta > 0 ? (float) $p->precio_venta : null,
-        ]);
+        $manoObra = app(ManoObraIncluida::class);
+        $taller = Taller::findOrFail(request()->user()->taller_id);
+
+        $productos = Producto::with('categoria')->where('activo', true)->orderBy('nombre')->get()->map(function (Producto $p) use ($manoObra, $taller) {
+            $precio = $manoObra->precio($p, $taller);
+
+            return [
+                'clave' => 'p'.$p->id,
+                'servicio_id' => null,
+                'tipo' => 'repuesto',
+                'nombre' => $p->nombre,
+                'etiqueta' => 'Repuesto · '.$p->codigo,
+                'precio' => $precio['base'] > 0 ? $precio['base'] : null,
+                'mano_obra' => $precio['mano_obra'],
+            ];
+        });
 
         return $servicios->concat($productos)->values()->all();
     }

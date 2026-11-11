@@ -15,10 +15,27 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * y las de un taller solo las ve ese taller. Todo cambio queda auditado.
  */
 #[Fillable(['taller_id', 'tipo_equipo_id', 'nombre', 'sintomas', 'causa_probable', 'accion_sugerida',
-    'producto_sugerido_id', 'servicio_codigo', 'prioridad', 'activo'])]
+    'producto_sugerido_id', 'servicio_codigo', 'modo_precio', 'mano_obra_incluida', 'precio_fijo', 'reemplaza_id',
+    'prioridad', 'activo'])]
 class ReglaAgente extends Model
 {
     use Auditable, PerteneceAUnTaller, SoftDeletes;
+
+    /** Precio armado con la receta del servicio: insumos, insumos base, mano de obra y margen. */
+    public const MODO_SERVICIO = 'servicio';
+
+    /** El precio del repuesto con la mano de obra ya sumada, como lo cotiza el taller. */
+    public const MODO_REPUESTO = 'repuesto';
+
+    /** Una tarifa que el propietario fija a mano. */
+    public const MODO_FIJO = 'fijo';
+
+    /** @var array<string, string> */
+    public const MODOS = [
+        self::MODO_REPUESTO => 'Repuesto con mano de obra incluida',
+        self::MODO_SERVICIO => 'Servicio calculado por costeo',
+        self::MODO_FIJO => 'Tarifa fija',
+    ];
 
     /**
      * The table associated with the model.
@@ -35,6 +52,7 @@ class ReglaAgente extends Model
     protected $attributes = [
         'activo' => true,
         'prioridad' => 5,
+        'modo_precio' => self::MODO_SERVICIO,
     ];
 
     /**
@@ -53,6 +71,8 @@ class ReglaAgente extends Model
         return [
             'sintomas' => 'array',
             'prioridad' => 'integer',
+            'mano_obra_incluida' => 'decimal:2',
+            'precio_fijo' => 'decimal:2',
             'activo' => 'boolean',
         ];
     }
@@ -71,5 +91,20 @@ class ReglaAgente extends Model
     public function productoSugerido(): BelongsTo
     {
         return $this->belongsTo(Producto::class, 'producto_sugerido_id');
+    }
+
+    /**
+     * Casos que ve un taller: los base (de todos) y los propios. Si el taller personalizó un caso base,
+     * su copia reemplaza al original y el original deja de aparecerle.
+     *
+     * @return \Illuminate\Database\Eloquent\Builder<ReglaAgente>
+     */
+    public static function visiblesParaTaller(int $tallerId): \Illuminate\Database\Eloquent\Builder
+    {
+        return static::withoutGlobalScopes()
+            ->whereNull('deleted_at')
+            ->where(fn ($consulta) => $consulta->whereNull('taller_id')->orWhere('taller_id', $tallerId))
+            ->whereNotIn('id', fn ($sub) => $sub->select('reemplaza_id')->from('reglas_agente')
+                ->where('taller_id', $tallerId)->whereNotNull('reemplaza_id')->whereNull('deleted_at'));
     }
 }

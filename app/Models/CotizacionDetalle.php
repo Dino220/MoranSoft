@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['taller_id', 'cotizacion_id', 'servicio_id', 'tipo', 'descripcion', 'cantidad', 'precio_unitario',
-    'descuento', 'iva_porcentaje'])]
+    'mano_obra_incluida', 'descuento', 'iva_porcentaje'])]
 class CotizacionDetalle extends Model
 {
     use Auditable, CalculaLinea, PerteneceAUnTaller, SoftDeletes;
