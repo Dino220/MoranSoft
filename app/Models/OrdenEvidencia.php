@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
+use App\Services\CompresorImagen;
 use Database\Factories\OrdenEvidenciaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Fillable(['taller_id', 'orden_servicio_id', 'tipo', 'ruta', 'nombre_original', 'mime', 'tamano',
     'hash_sha256', 'descripcion', 'subido_por_usuario_id'])]
@@ -37,15 +39,23 @@ class OrdenEvidencia extends Model
         ?string $descripcion,
         Usuario $usuario,
     ): self {
+        // La huella es la del archivo tal como llegó; lo que se guarda es la copia reducida.
         $hash = hash_file('sha256', $archivo->getRealPath());
         $nombre = $archivo->getClientOriginalName();
         $mime = (string) $archivo->getMimeType();
         $tamano = (int) $archivo->getSize();
+        $carpeta = "talleres/{$orden->taller_id}/ordenes/{$orden->id}";
 
-        $ruta = Storage::disk('evidencias')->putFile(
-            "talleres/{$orden->taller_id}/ordenes/{$orden->id}",
-            $archivo,
-        );
+        $reducida = str_starts_with($mime, 'image/') ? app(CompresorImagen::class)->comprimir($archivo->getRealPath()) : null;
+
+        if ($reducida !== null && strlen($reducida['contenido']) < $tamano) {
+            $ruta = $carpeta.'/'.Str::uuid().'.'.$reducida['extension'];
+            Storage::disk('evidencias')->put($ruta, $reducida['contenido']);
+            $mime = $reducida['mime'];
+            $tamano = strlen($reducida['contenido']);
+        } else {
+            $ruta = Storage::disk('evidencias')->putFile($carpeta, $archivo);
+        }
 
         return self::create([
             'taller_id' => $orden->taller_id,

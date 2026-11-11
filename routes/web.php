@@ -7,7 +7,9 @@ use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\CosteoWebController;
 use App\Http\Controllers\CotizacionWebController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmpresaWebController;
 use App\Http\Controllers\EquilibrioWebController;
+use App\Http\Controllers\EvidenciaWebController;
 use App\Http\Controllers\InsumoBaseWebController;
 use App\Http\Controllers\InventarioWebController;
 use App\Http\Controllers\MesaTrabajoController;
@@ -57,6 +59,19 @@ Route::middleware('auth')->group(function () {
         Route::post('/ordenes/{id}/notas', [OrdenWebController::class, 'agregarNota'])->whereNumber('id')->name('ordenes.notas');
         Route::post('/ordenes/{id}/sesion/iniciar', [OrdenWebController::class, 'iniciarSesion'])->whereNumber('id')->name('ordenes.sesion.iniciar');
         Route::post('/sesion/finalizar', [OrdenWebController::class, 'finalizarSesion'])->name('sesion.finalizar');
+    });
+
+    Route::middleware('permiso:ordenes.crear,ordenes.cambiar_estado,ordenes.asignar,mesa.operar')->group(function () {
+        Route::get('/evidencias/{id}', [EvidenciaWebController::class, 'ver'])->whereNumber('id')->name('evidencias.ver');
+    });
+    Route::middleware('permiso:ordenes.crear,ordenes.cambiar_estado,mesa.operar')->group(function () {
+        Route::post('/ordenes/{id}/evidencias', [EvidenciaWebController::class, 'store'])->whereNumber('id')->name('evidencias.store');
+        Route::delete('/evidencias/{id}', [EvidenciaWebController::class, 'destroy'])->whereNumber('id')->name('evidencias.destroy');
+    });
+
+    Route::middleware('permiso:parametros.editar')->prefix('empresa')->name('empresa.')->group(function () {
+        Route::get('/', [EmpresaWebController::class, 'edit'])->name('edit');
+        Route::put('/', [EmpresaWebController::class, 'update'])->name('update');
     });
 
     Route::get('/mesa', MesaTrabajoController::class)->middleware('permiso:mesa.operar')->name('mesa.index');
@@ -180,6 +195,9 @@ Route::get('/seguimiento/{token}', SeguimientoController::class)
 Route::get('/s/{token}', SeguimientoWebController::class)
     ->middleware('throttle:30,1')
     ->name('seguimiento.publico');
+
+// Logo de la empresa: público porque sale en el comprobante y en la página del cliente.
+Route::get('/taller/{id}/logo', [EmpresaWebController::class, 'logo'])->whereNumber('id')->name('taller.logo');
 
 // Comprobante de ingreso con el QR, para imprimir y entregar al cliente.
 Route::get('/ordenes/{id}/comprobante', ComprobanteController::class)

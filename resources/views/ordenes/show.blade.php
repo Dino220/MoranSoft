@@ -51,6 +51,7 @@
         <div class="space-y-6">
             @include('ordenes.partials.insumos')
             @include('ordenes.partials.ampliacion')
+            @include('ordenes.partials.fotos')
 
             @if (count($siguientes) > 0 && auth()->user()->tienePermiso('ordenes.cambiar_estado'))
                 <section class="panel p-5">

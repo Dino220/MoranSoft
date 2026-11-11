@@ -1,5 +1,6 @@
 @php
     $usuario = Auth::user();
+    $tallerMenu = \App\Models\Taller::query()->find($usuario->taller_id);
     $enlaces = [
         ['ruta' => 'dashboard', 'patron' => 'dashboard', 'texto' => 'Panel', 'permisos' => null, 'icono' => 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10'],
         ['ruta' => 'mesa.index', 'patron' => 'mesa.*', 'texto' => 'Mesa de trabajo', 'permisos' => ['mesa.operar'], 'icono' => 'M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63M2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26'],
@@ -9,6 +10,7 @@
         ['ruta' => 'costeo.index', 'patron' => 'costeo.*', 'texto' => 'Costeo', 'permisos' => ['servicios.gestionar'], 'icono' => 'M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z'],
         ['ruta' => 'compras.index', 'patron' => 'compras.*', 'texto' => 'Compras', 'permisos' => ['compras.registrar'], 'icono' => 'M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-2 4h13M9 21a1 1 0 100-2 1 1 0 000 2zM17 21a1 1 0 100-2 1 1 0 000 2z'],
         ['ruta' => 'sucursales.index', 'patron' => 'sucursales.*', 'texto' => 'Sucursales', 'permisos' => ['parametros.editar'], 'icono' => 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01'],
+        ['ruta' => 'empresa.edit', 'patron' => 'empresa.*', 'texto' => 'Empresa y logo', 'permisos' => ['parametros.editar'], 'icono' => 'M3 21h18M6 21V10l6-4 6 4v11M10 21v-5h4v5'],
         ['ruta' => 'usuarios.index', 'patron' => 'usuarios.*', 'texto' => 'Usuarios', 'permisos' => ['usuarios.gestionar'], 'icono' => 'M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87m6-5.13a3 3 0 11-6 0 3 3 0 016 0zm6 2a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
         ['ruta' => 'equilibrio.index', 'patron' => 'equilibrio.*', 'texto' => 'Punto de equilibrio', 'permisos' => ['reportes.ver'], 'icono' => 'M12 3v18M5 8l-2 6a3 3 0 006 0L7 8m10 0l-2 6a3 3 0 006 0l-2-6M5 8h14'],
         ['ruta' => 'reportes.index', 'patron' => 'reportes.*', 'texto' => 'Reportes', 'permisos' => ['reportes.ver'], 'icono' => 'M4 20h16M7 16V9M12 16V5M17 16v-4'],
@@ -38,7 +40,7 @@
     <div class="flex items-center gap-3 px-5 py-5">
         <x-logo class="h-10 w-10" />
         <div class="leading-tight">
-            <p class="font-display text-lg font-semibold text-marca">MORANSOFT</p>
+            <p class="font-display text-lg font-semibold text-marca">{{ $tallerMenu?->nombre ?? 'MORANSOFT' }}</p>
             <p class="text-sm text-plomo-600">Taller de televisores</p>
         </div>
     </div>

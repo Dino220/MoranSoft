@@ -37,6 +37,13 @@ return [
             'report' => false,
         ],
 
+        'marca' => [
+            'driver' => 'local',
+            'root' => storage_path('app/marca'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
