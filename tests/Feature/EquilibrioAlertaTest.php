@@ -12,6 +12,7 @@ use Database\Seeders\PermisoSeeder;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class EquilibrioAlertaTest extends TestCase
@@ -74,8 +75,13 @@ class EquilibrioAlertaTest extends TestCase
 
         $reciente = OrdenServicio::factory()->create(['taller_id' => $this->taller->id, 'recibido_por_usuario_id' => $this->propietario->id]);
 
-        $this->actingAs($this->propietario)->get('/dashboard')->assertOk()
-            ->assertSee('Órdenes sin actualizar hace más de 24 horas')->assertSee($vieja->numero)->assertDontSee($reciente->numero);
+        $html = $this->actingAs($this->propietario)->get('/dashboard')->assertOk()
+            ->assertSee('Órdenes sin actualizar hace más de 24 horas')->getContent();
+
+        // El número de la orden reciente sí sale en "Últimas órdenes"; aquí se revisa solo el aviso.
+        $aviso = Str::between($html, 'Órdenes sin actualizar hace más de 24 horas', '</section>');
+        $this->assertStringContainsString($vieja->numero, $aviso);
+        $this->assertStringNotContainsString($reciente->numero, $aviso);
     }
 
     public function test_solo_los_tecnicos_aparecen_para_asignar(): void

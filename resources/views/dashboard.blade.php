@@ -235,7 +235,7 @@
         </div>
         <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             @foreach ($segmentos as $estado => $color)
-                <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm" style="background: {{ $color }}"></span>{{ \App\Models\OrdenServicio::ESTADOS_TEXTO[$estado] }} <b class="tabular-nums">{{ $porEstado[$estado] ?? 0 }}</b></li>
+                <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm" style="background: {{ $color }}"></span>{{ \App\Models\OrdenServicio::ESTADOS_TEXTO[$estado] }} <b class="tabular-nums">{{ (int) ($porEstado[$estado] ?? 0) }}</b></li>
             @endforeach
         </ul>
     </section>

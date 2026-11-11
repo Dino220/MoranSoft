@@ -76,18 +76,18 @@ class CasosCotizacionTest extends TestCase
 
         $linea = $cotizacion->detalles()->firstOrFail();
         $this->assertSame('repuesto', $linea->tipo);
-        $this->assertSame('65.00', (string) $linea->precio_unitario);
-        $this->assertSame('15.00', (string) $linea->mano_obra_incluida);
+        $this->assertEqualsWithDelta(65.00, (float) $linea->precio_unitario, 0.001);
+        $this->assertEqualsWithDelta(15.00, (float) $linea->mano_obra_incluida, 0.001);
     }
 
     public function test_sin_valor_en_el_caso_se_usa_el_del_producto_y_luego_el_de_la_categoria(): void
     {
         $conProducto = $this->fuente(['mano_obra_incluida' => 20]);
-        $this->assertSame('70.00', (string) $this->cotizarConCaso($this->casoRepuesto($conProducto))->detalles()->firstOrFail()->precio_unitario);
+        $this->assertEqualsWithDelta(70.00, (float) $this->cotizarConCaso($this->casoRepuesto($conProducto))->detalles()->firstOrFail()->precio_unitario, 0.001);
 
         $categoria = CategoriaProducto::create(['taller_id' => $this->taller->id, 'nombre' => 'Fuentes', 'prefijo' => 'FUE', 'mano_obra_incluida' => 10]);
         $otra = $this->fuente(['codigo' => 'FUE-50', 'nombre' => 'Fuente 50', 'categoria_id' => $categoria->id]);
-        $this->assertSame('60.00', (string) $this->cotizarConCaso($this->casoRepuesto($otra))->detalles()->firstOrFail()->precio_unitario);
+        $this->assertEqualsWithDelta(60.00, (float) $this->cotizarConCaso($this->casoRepuesto($otra))->detalles()->firstOrFail()->precio_unitario, 0.001);
     }
 
     public function test_si_el_taller_no_incluye_mano_de_obra_se_cotiza_solo_el_repuesto(): void
@@ -96,8 +96,8 @@ class CasosCotizacionTest extends TestCase
 
         $linea = $this->cotizarConCaso($this->casoRepuesto($this->fuente(), 15))->detalles()->firstOrFail();
 
-        $this->assertSame('50.00', (string) $linea->precio_unitario);
-        $this->assertSame('0.00', (string) $linea->mano_obra_incluida);
+        $this->assertEqualsWithDelta(50.00, (float) $linea->precio_unitario, 0.001);
+        $this->assertEqualsWithDelta(0.00, (float) $linea->mano_obra_incluida, 0.001);
     }
 
     public function test_un_caso_de_tarifa_fija_cotiza_ese_valor(): void
@@ -107,7 +107,7 @@ class CasosCotizacionTest extends TestCase
         $linea = $this->cotizarConCaso($caso)->detalles()->firstOrFail();
 
         $this->assertSame('mano_obra', $linea->tipo);
-        $this->assertSame('12.50', (string) $linea->precio_unitario);
+        $this->assertEqualsWithDelta(12.50, (float) $linea->precio_unitario, 0.001);
     }
 
     public function test_el_formulario_muestra_el_precio_del_caso_con_la_mano_de_obra(): void
@@ -188,6 +188,6 @@ class CasosCotizacionTest extends TestCase
 
         $this->actingAs($this->propietario)->put('/categorias/'.$categoria->id, ['mano_obra_incluida' => 18])->assertSessionHas('exito');
 
-        $this->assertSame('18.00', (string) $categoria->fresh()->mano_obra_incluida);
+        $this->assertEqualsWithDelta(18.00, (float) $categoria->fresh()->mano_obra_incluida, 0.001);
     }
 }

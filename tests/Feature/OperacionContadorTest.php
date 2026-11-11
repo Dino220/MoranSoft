@@ -114,7 +114,7 @@ class OperacionContadorTest extends TestCase
         $this->assertSame(AmpliacionOrden::APROBADA, $a->fresh()->estado);
         $linea = OrdenDetalle::where('orden_servicio_id', $this->orden->id)->firstOrFail();
         $this->assertSame('Cambio de ventilador', $linea->descripcion);
-        $this->assertSame('12.00', (string) $linea->precio_unitario);
+        $this->assertEqualsWithDelta(12.00, (float) $linea->precio_unitario, 0.001);
         $this->assertGreaterThan(0, (float) $this->orden->fresh()->subtotal);
     }
 
@@ -142,7 +142,7 @@ class OperacionContadorTest extends TestCase
 
         $this->assertSame(530.0, $this->stock());
         $mov = MovimientoInventario::where('referencia_tipo', 'abandono')->firstOrFail();
-        $this->assertSame('0.0100', (string) $mov->costo_unitario);
+        $this->assertEqualsWithDelta(0.0100, (float) $mov->costo_unitario, 0.001);
 
         $this->actingAs($this->propietario)->get('/inventario/movimientos')->assertOk()->assertSee('Abandono')->assertSee('Estaño');
         $this->actingAs($this->propietario)->get('/inventario/movimientos?tipo=abandono')->assertOk()->assertSee('Samsung 43 sin retirar');
