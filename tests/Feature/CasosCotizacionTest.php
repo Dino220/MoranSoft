@@ -30,6 +30,8 @@ class CasosCotizacionTest extends TestCase
 
     private Sucursal $sucursal;
 
+    private int $clientes = 0;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -54,7 +56,7 @@ class CasosCotizacionTest extends TestCase
 
         $this->actingAs($this->propietario)->post('/cotizaciones', [
             'sucursal_id' => $this->sucursal->id,
-            'cliente_nuevo' => ['nombres' => 'Luis', 'apellidos' => 'Mora', 'identificacion' => '0923456789'],
+            'cliente_nuevo' => ['nombres' => 'Luis', 'apellidos' => 'Mora', 'identificacion' => '09234567'.str_pad((string) ++$this->clientes, 2, '0', STR_PAD_LEFT)],
             'equipo_nuevo' => ['marca_id' => $samsung->id, 'modelo' => 'UN43X'],
             'regla_id' => $caso->id,
         ])->assertSessionHasNoErrors();

@@ -79,7 +79,7 @@ class EquilibrioAlertaTest extends TestCase
             ->assertSee('Órdenes sin actualizar hace más de 24 horas')->getContent();
 
         // El número de la orden reciente sí sale en "Últimas órdenes"; aquí se revisa solo el aviso.
-        $aviso = Str::between($html, 'Órdenes sin actualizar hace más de 24 horas', '</section>');
+        $aviso = Str::before(Str::after($html, 'Órdenes sin actualizar hace más de 24 horas'), '</section>');
         $this->assertStringContainsString($vieja->numero, $aviso);
         $this->assertStringNotContainsString($reciente->numero, $aviso);
     }
