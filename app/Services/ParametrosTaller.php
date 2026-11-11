@@ -29,6 +29,8 @@ class ParametrosTaller
         'margen_minimo_porcentaje' => 0,
         'horas_alerta_orden_sin_cambios' => 24,
         'horas_jornada_diaria' => 8,
+        'dias_para_retirar' => 60,
+        'bodegaje_diario' => 0.75,
     ];
 
     /**
