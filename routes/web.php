@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\CompraWebController;
 use App\Http\Controllers\AmpliacionOrdenWebController;
 use App\Http\Controllers\CasoCotizacionWebController;
 use App\Http\Controllers\CategoriaProductoWebController;
+use App\Http\Controllers\CompraWebController;
 use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\CosteoWebController;
 use App\Http\Controllers\CotizacionWebController;
@@ -180,6 +180,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/{id}/lineas', [CotizacionWebController::class, 'agregarLinea'])->whereNumber('id')->name('lineas.agregar');
         Route::delete('/{id}/lineas/{lineaId}', [CotizacionWebController::class, 'quitarLinea'])->whereNumber(['id', 'lineaId'])->name('lineas.quitar');
         Route::get('/{id}/cliente', [CotizacionWebController::class, 'paraCliente'])->whereNumber('id')->name('cliente');
+        Route::get('/{id}/pdf', [CotizacionWebController::class, 'pdf'])->whereNumber('id')->name('pdf');
+        Route::put('/{id}/documento', [CotizacionWebController::class, 'documento'])->whereNumber('id')->name('documento');
         Route::get('/{id}', [CotizacionWebController::class, 'show'])->whereNumber('id')->name('show');
         Route::post('/{id}/ajuste', [CotizacionWebController::class, 'ajustar'])->whereNumber('id')->name('ajustar');
         Route::delete('/{id}/ajuste', [CotizacionWebController::class, 'quitarAjuste'])->whereNumber('id')->name('quitar-ajuste');
@@ -207,6 +209,10 @@ Route::get('/seguimiento/{token}', SeguimientoController::class)
 Route::get('/s/{token}', SeguimientoWebController::class)
     ->middleware('throttle:30,1')
     ->name('seguimiento.publico');
+
+// PDF de la cotización con enlace firmado y temporal: es lo que se manda por WhatsApp.
+Route::get('/c/{id}/pdf', [CotizacionWebController::class, 'pdfPublico'])
+    ->whereNumber('id')->middleware(['signed', 'throttle:30,1'])->name('cotizaciones.pdf-publico');
 
 // Logo de la empresa: público porque sale en el comprobante y en la página del cliente.
 Route::get('/taller/{id}/logo', [EmpresaWebController::class, 'logo'])->whereNumber('id')->name('taller.logo');

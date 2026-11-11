@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
+use App\Services\ParametrosTaller;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -75,7 +76,7 @@ class AmpliacionOrden extends Model
                     'cantidad' => 1,
                     'precio_unitario' => $precioFinal,
                     'descuento' => 0,
-                    'iva_porcentaje' => (new \App\Services\ParametrosTaller)->obtener(Taller::findOrFail($orden->taller_id), 'iva_porcentaje'),
+                    'iva_porcentaje' => (new ParametrosTaller)->obtener(Taller::findOrFail($orden->taller_id), 'iva_porcentaje'),
                 ]);
             }
 

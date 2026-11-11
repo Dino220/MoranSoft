@@ -54,6 +54,11 @@
                 <input id="email" type="email" name="email" value="{{ old('email', $taller->email) }}" maxlength="150" class="campo">
             </div>
         </div>
+        <div>
+            <label for="cotizacion_condiciones" class="etiqueta">Condiciones por defecto de las cotizaciones</label>
+            <textarea id="cotizacion_condiciones" name="cotizacion_condiciones" rows="5" maxlength="2000" class="campo" placeholder="1. Forma de pago: 50% anticipado y 50% contra entrega&#10;2. Tiempo de entrega: 5 días hábiles posterior al pago inicial&#10;3. Método de pago: transferencia a la cuenta bancaria&#10;4. Esta cotización no incluye costos de envío">{{ old('cotizacion_condiciones', $taller->configuracion['cotizacion_condiciones'] ?? '') }}</textarea>
+            <p class="mt-1 text-sm text-plomo-600">Salen en el PDF de cada cotización; en cada una se pueden cambiar.</p>
+        </div>
         <div class="border-t border-plomo-200 pt-4"><button class="btn-primario brilla">Guardar</button></div>
     </form>
 </x-app-layout>

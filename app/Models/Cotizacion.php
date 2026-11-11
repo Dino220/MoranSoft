@@ -15,7 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
-#[Fillable(['taller_id', 'sucursal_id', 'cliente_id', 'equipo_id', 'validez_hasta', 'observaciones'])]
+#[Fillable(['taller_id', 'sucursal_id', 'cliente_id', 'equipo_id', 'validez_hasta', 'observaciones',
+    'referencia', 'condiciones', 'garantia_dias', 'forma_pago'])]
 class Cotizacion extends Model
 {
     /** @use HasFactory<CotizacionFactory> */

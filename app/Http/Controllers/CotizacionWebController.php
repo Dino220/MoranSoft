@@ -16,12 +16,14 @@ use App\Models\Servicio;
 use App\Models\Sucursal;
 use App\Models\Taller;
 use App\Models\TipoEquipo;
+use App\Services\CotizacionPdf;
 use App\Services\ManoObraIncluida;
 use App\Services\ParametrosTaller;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -433,6 +435,8 @@ class CotizacionWebController extends Controller
             'costoServicios' => $this->costoDeServicios($cotizacion),
             'insumosBase' => InsumoBase::with('producto')->get(),
             'incluirManoObra' => app(ManoObraIncluida::class)->activa(Taller::findOrFail($cotizacion->taller_id)),
+            'enlaceWhatsapp' => app(CotizacionPdf::class)->enlaceWhatsapp($cotizacion),
+            'condicionesTaller' => Taller::findOrFail($cotizacion->taller_id)->configuracion['cotizacion_condiciones'] ?? null,
         ]);
     }
 
@@ -496,35 +500,64 @@ class CotizacionWebController extends Controller
      * Versión para entregar al cliente: sin costos, sin margen y sin el ajuste de ganancia.
      * El ajuste se reparte dentro de los precios de las líneas, de modo que los números cuadran.
      */
-    public function paraCliente(int $id): View
+    public function paraCliente(int $id, CotizacionPdf $pdf): View
     {
         $cotizacion = Cotizacion::with(['cliente', 'detalles', 'sucursal', 'equipo.modelo.marca'])->findOrFail($id);
-
-        $base = (float) $cotizacion->detalles->sum('subtotal');
-        $factor = $base > 0 ? ((float) $cotizacion->subtotal) / $base : 1.0;
-
-        $lineas = $cotizacion->detalles->map(fn ($d) => [
-            'descripcion' => $d->descripcion,
-            'cantidad' => (float) $d->cantidad,
-            'subtotal' => round((float) $d->subtotal * $factor, 2),
-        ])->values()->all();
-
-        // La diferencia de redondeo se absorbe en la última línea para que la suma sea exacta.
-        if ($lineas !== []) {
-            $diferencia = round((float) $cotizacion->subtotal - array_sum(array_column($lineas, 'subtotal')), 2);
-            $lineas[count($lineas) - 1]['subtotal'] = round($lineas[count($lineas) - 1]['subtotal'] + $diferencia, 2);
-        }
-
-        foreach ($lineas as &$linea) {
-            $linea['unitario'] = $linea['cantidad'] > 0 ? round($linea['subtotal'] / $linea['cantidad'], 2) : 0.0;
-        }
-        unset($linea);
 
         return view('cotizaciones.cliente', [
             'cotizacion' => $cotizacion,
             'taller' => Taller::findOrFail($cotizacion->taller_id),
-            'lineas' => $lineas,
+            'lineas' => $pdf->lineas($cotizacion),
         ]);
+    }
+
+    /** PDF de la cotización para descargar y mandar por WhatsApp. */
+    public function pdf(int $id, CotizacionPdf $pdf): Response|RedirectResponse
+    {
+        $cotizacion = Cotizacion::findOrFail($id);
+
+        try {
+            $contenido = $pdf->generar($cotizacion);
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['accion' => $e->getMessage()]);
+        }
+
+        return response($contenido, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$pdf->nombreArchivo($cotizacion).'"',
+        ]);
+    }
+
+    /** Descarga con enlace firmado: lo abre el cliente desde WhatsApp sin iniciar sesión. */
+    public function pdfPublico(int $id, CotizacionPdf $pdf): Response
+    {
+        $cotizacion = Cotizacion::withoutGlobalScopes()->findOrFail($id);
+
+        try {
+            $contenido = $pdf->generar($cotizacion);
+        } catch (\RuntimeException $e) {
+            abort(503, $e->getMessage());
+        }
+
+        return response($contenido, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$pdf->nombreArchivo($cotizacion).'"',
+        ]);
+    }
+
+    /** Datos que lleva el documento: referencia, condiciones, garantía y forma de pago. */
+    public function documento(Request $request, int $id): RedirectResponse
+    {
+        $datos = $request->validate([
+            'referencia' => ['nullable', 'string', 'max:150'],
+            'condiciones' => ['nullable', 'string', 'max:2000'],
+            'garantia_dias' => ['nullable', 'integer', 'min:0', 'max:3650'],
+            'forma_pago' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        Cotizacion::findOrFail($id)->update($datos);
+
+        return back()->with('exito', 'Datos del documento guardados.');
     }
 
     public function ajustar(Request $request, int $id): RedirectResponse

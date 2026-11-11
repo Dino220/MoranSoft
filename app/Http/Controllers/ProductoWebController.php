@@ -20,10 +20,10 @@ class ProductoWebController extends Controller
         $buscar = trim((string) $request->query('q', ''));
 
         $productos = Producto::query()
-                ->when($buscar !== '', fn ($q) => $q->where(fn ($w) => $w->where('nombre', 'like', '%'.$buscar.'%')->orWhere('codigo', 'like', '%'.$buscar.'%')))
-                ->orderBy('nombre')
-                ->paginate(20)
-                ->withQueryString();
+            ->when($buscar !== '', fn ($q) => $q->where(fn ($w) => $w->where('nombre', 'like', '%'.$buscar.'%')->orWhere('codigo', 'like', '%'.$buscar.'%')))
+            ->orderBy('nombre')
+            ->paginate(20)
+            ->withQueryString();
 
         // Último costo de compra de cada producto de la página (el lote más reciente).
         $costos = InventarioLote::query()->whereIn('producto_id', $productos->pluck('id'))

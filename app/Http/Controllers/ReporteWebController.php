@@ -7,8 +7,8 @@ use App\Models\Cotizacion;
 use App\Models\OrdenDetalle;
 use App\Models\OrdenServicio;
 use App\Models\Pago;
-use App\Models\Taller;
 use App\Models\SesionTrabajo;
+use App\Models\Taller;
 use App\Models\Usuario;
 use App\Services\CierresDeTrabajo;
 use App\Services\ParametrosTaller;
@@ -117,6 +117,7 @@ class ReporteWebController extends Controller
 
         return app(CierresDeTrabajo::class)->comparar($ordenes, $tallerId);
     }
+
     /**
      * Días promedio entre que entra una orden y se entrega, de las entregadas en el rango.
      *

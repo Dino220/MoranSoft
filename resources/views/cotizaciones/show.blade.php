@@ -5,7 +5,13 @@
     $sinAutorizar = $cotizacion->requiere_autorizacion && ! $cotizacion->autorizada_por_usuario_id;
 @endphp
 <x-app-layout :titulo="'Cotización '.$cotizacion->numero">
-    <x-slot name="acciones"><a href="{{ route('cotizaciones.cliente', $cotizacion->id) }}" target="_blank" class="btn-secundario" title="No muestra costos ni ganancia">Versión para el cliente</a></x-slot>
+    <x-slot name="acciones">
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('cotizaciones.cliente', $cotizacion->id) }}" target="_blank" class="btn-secundario" title="No muestra costos ni ganancia">Versión para el cliente</a>
+            <a href="{{ route('cotizaciones.pdf', $cotizacion->id) }}" class="btn-marca" title="Descarga el PDF para adjuntarlo en WhatsApp o el correo">Generar PDF</a>
+            <a href="{{ $enlaceWhatsapp }}" target="_blank" rel="noopener" class="btn-secundario" title="Abre WhatsApp con el mensaje y el enlace de descarga">Enviar por WhatsApp</a>
+        </div>
+    </x-slot>
     <x-slot name="header">Cotización {{ $cotizacion->numero }} <span class="ml-2 align-middle inline-flex items-center rounded-full bg-cielo/15 px-2.5 py-0.5 text-sm font-medium text-acento-oscuro">{{ $cotizacion->sucursal->nombre ?? '' }}</span></x-slot>
 
     <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -92,6 +98,30 @@
                     </ul>
                 </section>
             @endif
+
+            <section class="panel p-5" x-data="{ abrir: false }">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-semibold">Datos del documento</h2>
+                        <p class="mt-1 text-sm text-tinta-suave">Condiciones, garantía y forma de pago que salen en el PDF del cliente.</p>
+                    </div>
+                    <button type="button" class="btn-secundario" @click="abrir = !abrir" :aria-expanded="abrir">Editar</button>
+                </div>
+                <form x-show="abrir" x-cloak method="POST" action="{{ route('cotizaciones.documento', $cotizacion->id) }}" class="mt-4 space-y-3">
+                    @csrf @method('PUT')
+                    <div><label for="referencia" class="etiqueta">Referencia</label><input id="referencia" name="referencia" maxlength="150" class="campo" value="{{ old('referencia', $cotizacion->referencia) }}" placeholder="Ej.: Reparación de televisor Samsung 43&quot;"></div>
+                    <div>
+                        <label for="condiciones" class="etiqueta">Condiciones (forma de pago, tiempo de entrega, notas…)</label>
+                        <textarea id="condiciones" name="condiciones" rows="4" maxlength="2000" class="campo" placeholder="{{ $condicionesTaller ?? '1. Forma de pago: 50% anticipado y 50% contra entrega' }}">{{ old('condiciones', $cotizacion->condiciones) }}</textarea>
+                        <p class="mt-1 text-xs text-plomo-600">Si lo deja vacío se usan las condiciones por defecto de la empresa (se editan en “Empresa y logo”).</p>
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div><label for="garantia_dias" class="etiqueta">Garantía (días)</label><input id="garantia_dias" name="garantia_dias" type="number" min="0" max="3650" class="campo" value="{{ old('garantia_dias', $cotizacion->garantia_dias) }}"></div>
+                        <div><label for="forma_pago" class="etiqueta">Forma de pago</label><input id="forma_pago" name="forma_pago" maxlength="100" class="campo" value="{{ old('forma_pago', $cotizacion->forma_pago) }}" placeholder="Efectivo / Transferencia"></div>
+                    </div>
+                    <button class="btn-marca">Guardar datos</button>
+                </form>
+            </section>
 
             @if ($borrador)
                 <section class="panel panel-quieto p-5">

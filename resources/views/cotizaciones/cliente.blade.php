@@ -83,6 +83,13 @@
         <div class="total"><span>Total</span><span>{{ $dinero($cotizacion->total) }}</span></div>
     </div>
 
+    @php $condicionesCliente = $cotizacion->condiciones ?? ($taller->configuracion['cotizacion_condiciones'] ?? null); @endphp
+    @if ($cotizacion->referencia)<p class="nota"><strong>Referencia:</strong> {{ $cotizacion->referencia }}</p>@endif
+    @if ($condicionesCliente)<p class="nota"><strong>Condiciones:</strong><br>{!! nl2br(e($condicionesCliente)) !!}</p>@endif
+    @if ($cotizacion->garantia_dias !== null || $cotizacion->forma_pago)
+        <p class="nota">@if ($cotizacion->garantia_dias !== null)<strong>Garantía:</strong> {{ $cotizacion->garantia_dias }} días @endif @if ($cotizacion->forma_pago)<strong>Forma de pago:</strong> {{ $cotizacion->forma_pago }}@endif</p>
+    @endif
+
     @if ($cotizacion->observaciones)
         <p class="nota"><strong>Observaciones:</strong> {!! nl2br(e($cotizacion->observaciones)) !!}</p>
     @endif

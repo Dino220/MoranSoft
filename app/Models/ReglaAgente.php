@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -97,9 +98,9 @@ class ReglaAgente extends Model
      * Casos que ve un taller: los base (de todos) y los propios. Si el taller personalizó un caso base,
      * su copia reemplaza al original y el original deja de aparecerle.
      *
-     * @return \Illuminate\Database\Eloquent\Builder<ReglaAgente>
+     * @return Builder<ReglaAgente>
      */
-    public static function visiblesParaTaller(int $tallerId): \Illuminate\Database\Eloquent\Builder
+    public static function visiblesParaTaller(int $tallerId): Builder
     {
         return static::withoutGlobalScopes()
             ->whereNull('deleted_at')

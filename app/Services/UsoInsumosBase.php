@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\InsumoBase;
 use App\Models\OrdenDetalle;
 use App\Models\OrdenServicio;
+use App\Models\Producto;
 use App\Models\SolicitudInsumo;
 use App\Models\Usuario;
 use DomainException;
@@ -23,7 +24,7 @@ class UsoInsumosBase
     /**
      * Cantidad vigente de cada insumo base en la orden: base o la última cambiada y aprobada.
      *
-     * @return Collection<int, array{producto_id: int, producto: \App\Models\Producto, cantidad: float}>
+     * @return Collection<int, array{producto_id: int, producto: Producto, cantidad: float}>
      */
     public function plan(OrdenServicio $orden): Collection
     {

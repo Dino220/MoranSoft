@@ -32,6 +32,7 @@ class EmpresaWebController extends Controller
             'email' => ['nullable', 'email', 'max:150'],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
             'quitar_logo' => ['nullable', 'boolean'],
+            'cotizacion_condiciones' => ['nullable', 'string', 'max:2000'],
         ], [
             'logo.mimes' => 'El logo debe ser PNG, JPG o WEBP.',
             'logo.max' => 'El logo puede pesar hasta 5 MB.',
@@ -39,7 +40,8 @@ class EmpresaWebController extends Controller
 
         $taller = Taller::findOrFail($request->user()->taller_id);
         $disco = Storage::disk('marca');
-        $cambios = collect($datos)->except(['logo', 'quitar_logo'])->all();
+        $cambios = collect($datos)->except(['logo', 'quitar_logo', 'cotizacion_condiciones'])->all();
+        $cambios['configuracion'] = array_merge($taller->configuracion ?? [], ['cotizacion_condiciones' => $datos['cotizacion_condiciones'] ?? null]);
 
         if ($request->hasFile('logo')) {
             $archivo = $request->file('logo');
