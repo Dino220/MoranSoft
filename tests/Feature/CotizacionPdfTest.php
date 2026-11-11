@@ -141,7 +141,9 @@ class CotizacionPdfTest extends TestCase
         $this->assertStringContainsString('Garantía:', $html);
         $this->assertStringContainsString('Subtotal 15%:', $html);
         $this->assertStringContainsString('IVA 15%:', $html);
-        $this->assertStringContainsString('$115.00', $html);
+        $this->assertStringContainsString('$125.00', $html);
+        $this->assertStringNotContainsString('<tr<', $html);
+        $this->assertDoesNotMatchRegularExpression('/<\/(tr|td|table)(?!>)|<(tr|td)(?![\s>])/', $html);
     }
 
     public function test_sin_condiciones_propias_se_usan_las_de_la_empresa(): void

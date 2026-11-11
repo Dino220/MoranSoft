@@ -39,11 +39,21 @@
             @endif
             <table class="gris caja" style="margin-top:10px;">
                 <tr><td><span class="negrita">Nombre comercial:</span> {{ $taller->nombre }}</td></tr>
-                @if ($taller->razon_social)<tr><td><span class="negrita">Razón social:</span> {{ $taller->razon_social }}</td></tr>@endif
-                @if ($taller->ruc)<tr><td><span class="negrita">RUC/CI:</span> {{ $taller->ruc }}</td></tr>@endif
-                @if ($taller->direccion)<tr><td><span class="negrita">Dirección:</span> {{ $taller->direccion }}</td></tr>@endif
-                @if ($taller->email)<tr><td><span class="negrita">Correo:</span> {{ $taller->email }}</td></tr>@endif
-                @if ($taller->telefono)<tr><td><span class="negrita">Teléfono:</span> {{ $taller->telefono }}</td></tr>@endif
+                @if ($taller->razon_social)
+                    <tr><td><span class="negrita">Razón social:</span> {{ $taller->razon_social }}</td></tr>
+                @endif
+                @if ($taller->ruc)
+                    <tr><td><span class="negrita">RUC/CI:</span> {{ $taller->ruc }}</td></tr>
+                @endif
+                @if ($taller->direccion)
+                    <tr><td><span class="negrita">Dirección:</span> {{ $taller->direccion }}</td></tr>
+                @endif
+                @if ($taller->email)
+                    <tr><td><span class="negrita">Correo:</span> {{ $taller->email }}</td></tr>
+                @endif
+                @if ($taller->telefono)
+                    <tr><td><span class="negrita">Teléfono:</span> {{ $taller->telefono }}</td></tr>
+                @endif
             </table>
         </td>
         <td style="width:50%; vertical-align:top; padding-left:14px;">
@@ -56,10 +66,18 @@
             <table class="gris caja">
                 <tr><td><span class="negrita">Cliente:</span><br>{{ trim(($cliente->nombres ?? '').' '.($cliente->apellidos ?? '')) }}</td></tr>
                 <tr><td><span class="negrita">CI/RUC:</span><br>{{ $cliente->identificacion ?? '' }}</td></tr>
-                @if ($cliente?->direccion)<tr><td><span class="negrita">Dirección:</span><br>{{ $cliente->direccion }}</td></tr>@endif
+                @if ($cliente?->direccion)
+                    <tr><td><span class="negrita">Dirección:</span><br>{{ $cliente->direccion }}</td></tr>
+                @endif
                 <tr><td><span class="negrita">Teléfono:</span><br>{{ $cliente->celular ?? $cliente->telefono ?? '' }}</td></tr>
-                @if ($descripcionEquipo !== '')<tr><td><span class="negrita">Equipo:</span><br>{{ $descripcionEquipo }}</td></tr>@endif
-                <tr><td><span class="negrita">Fecha emisión:</span><br>{{ $fecha }}@if ($cotizacion->validez_hasta) &nbsp;·&nbsp; <span class="negrita">Válida hasta:</span> {{ $cotizacion->validez_hasta->format('d/m/Y') }}@endif</td></tr>
+                @if ($descripcionEquipo !== '')
+                    <tr><td><span class="negrita">Equipo:</span><br>{{ $descripcionEquipo }}</td></tr>
+                @endif
+                <tr><td><span class="negrita">Fecha emisión:</span><br>{{ $fecha }}
+                    @if ($cotizacion->validez_hasta)
+                        &nbsp;·&nbsp; <span class="negrita">Válida hasta:</span> {{ $cotizacion->validez_hasta->format('d/m/Y') }}
+                    @endif
+                </td></tr>
             </table>
         </td>
     </tr>
@@ -96,10 +114,18 @@
                 @if ($condiciones)
                     <tr><td class="negrita" style="width:24%; vertical-align:top;">Condiciones:</td><td>{!! nl2br(e($condiciones)) !!}</td></tr>
                 @endif
-                @if ($cotizacion->referencia)<tr><td class="negrita">Referencia:</td><td>{{ $cotizacion->referencia }}</td></tr>@endif
-                @if ($cotizacion->garantia_dias !== null)<tr><td class="negrita">Garantía:</td><td>{{ $cotizacion->garantia_dias }} días</td></tr>@endif
-                @if ($cotizacion->forma_pago)<tr><td class="negrita">Forma de pago:</td><td>{{ $cotizacion->forma_pago }}</td></tr>@endif
-                @if ($cotizacion->observaciones)<tr><td class="negrita" style="vertical-align:top;">Observaciones:</td><td>{!! nl2br(e($cotizacion->observaciones)) !!}</td></tr>@endif
+                @if ($cotizacion->referencia)
+                    <tr><td class="negrita">Referencia:</td><td>{{ $cotizacion->referencia }}</td></tr>
+                @endif
+                @if ($cotizacion->garantia_dias !== null)
+                    <tr><td class="negrita">Garantía:</td><td>{{ $cotizacion->garantia_dias }} días</td></tr>
+                @endif
+                @if ($cotizacion->forma_pago)
+                    <tr><td class="negrita">Forma de pago:</td><td>{{ $cotizacion->forma_pago }}</td></tr>
+                @endif
+                @if ($cotizacion->observaciones)
+                    <tr><td class="negrita" style="vertical-align:top;">Observaciones:</td><td>{!! nl2br(e($cotizacion->observaciones)) !!}</td></tr>
+                @endif
             </table>
         </td>
         <td style="width:4%;"></td>
