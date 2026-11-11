@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Cotizacion;
 use App\Models\Taller;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use RuntimeException;
@@ -17,7 +19,7 @@ class CotizacionPdf
 {
     public function disponible(): bool
     {
-        return class_exists(\Dompdf\Dompdf::class);
+        return class_exists(Dompdf::class);
     }
 
     /**
@@ -111,12 +113,12 @@ class CotizacionPdf
 
         $html = view('cotizaciones.pdf', $this->datos($cotizacion))->render();
 
-        $opciones = new \Dompdf\Options;
+        $opciones = new Options;
         $opciones->set('defaultFont', 'DejaVu Sans');
         $opciones->set('isRemoteEnabled', false);
         $opciones->set('isHtml5ParserEnabled', true);
 
-        $pdf = new \Dompdf\Dompdf($opciones);
+        $pdf = new Dompdf($opciones);
         $pdf->loadHtml($html, 'UTF-8');
         $pdf->setPaper('A4', 'portrait');
         $pdf->render();

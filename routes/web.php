@@ -16,6 +16,7 @@ use App\Http\Controllers\InventarioWebController;
 use App\Http\Controllers\MesaTrabajoController;
 use App\Http\Controllers\OrdenWebController;
 use App\Http\Controllers\ProductoWebController;
+use App\Http\Controllers\ProveedorWebController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReporteWebController;
 use App\Http\Controllers\SeguimientoController;
@@ -144,6 +145,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [ProductoWebController::class, 'store'])->name('store');
         Route::get('/{id}/editar', [ProductoWebController::class, 'edit'])->whereNumber('id')->name('edit');
         Route::put('/{id}', [ProductoWebController::class, 'update'])->whereNumber('id')->name('update');
+    });
+
+    Route::middleware('permiso:compras.registrar')->prefix('proveedores')->name('proveedores.')->group(function () {
+        Route::get('/', [ProveedorWebController::class, 'index'])->name('index');
+        Route::get('/nuevo', [ProveedorWebController::class, 'create'])->name('create');
+        Route::post('/', [ProveedorWebController::class, 'store'])->name('store');
+        Route::get('/{id}/editar', [ProveedorWebController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [ProveedorWebController::class, 'update'])->whereNumber('id')->name('update');
+        Route::post('/{id}/activo', [ProveedorWebController::class, 'alternarActivo'])->whereNumber('id')->name('activo');
     });
 
     Route::middleware('permiso:parametros.editar')->prefix('sucursales')->name('sucursales.')->group(function () {
