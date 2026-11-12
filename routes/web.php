@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbandonoWebController;
 use App\Http\Controllers\AmpliacionOrdenWebController;
 use App\Http\Controllers\CasoCotizacionWebController;
 use App\Http\Controllers\CategoriaProductoWebController;
@@ -170,6 +171,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [UsuarioWebController::class, 'index'])->name('index');
         Route::post('/{id}/desbloquear', [UsuarioWebController::class, 'desbloquear'])->whereNumber('id')->name('desbloquear');
         Route::post('/{id}/activo', [UsuarioWebController::class, 'alternarActivo'])->whereNumber('id')->name('activo');
+    });
+
+    Route::middleware('permiso:inventario.ajustar,ordenes.entregar')->prefix('abandonos')->name('abandonos.')->group(function () {
+        Route::get('/', [AbandonoWebController::class, 'index'])->name('index');
+        Route::post('/ordenes/{ordenId}/declarar', [AbandonoWebController::class, 'declarar'])->whereNumber('ordenId')->name('declarar');
+        Route::post('/{id}/desarmar', [AbandonoWebController::class, 'desarmar'])->whereNumber('id')->name('desarmar');
+        Route::post('/{id}/chatarra', [AbandonoWebController::class, 'chatarra'])->whereNumber('id')->name('chatarra');
     });
 
     Route::get('/reabastecimiento', [ReabastecimientoWebController::class, 'index'])

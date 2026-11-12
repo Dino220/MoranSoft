@@ -16,6 +16,7 @@
         ['ruta' => 'usuarios.index', 'patron' => 'usuarios.*', 'texto' => 'Usuarios', 'permisos' => ['usuarios.gestionar'], 'icono' => 'M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87m6-5.13a3 3 0 11-6 0 3 3 0 016 0zm6 2a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
         ['ruta' => 'equilibrio.index', 'patron' => 'equilibrio.*', 'texto' => 'Punto de equilibrio', 'permisos' => ['reportes.ver'], 'icono' => 'M12 3v18M5 8l-2 6a3 3 0 006 0L7 8m10 0l-2 6a3 3 0 006 0l-2-6M5 8h14'],
         ['ruta' => 'reportes.index', 'patron' => 'reportes.*', 'texto' => 'Reportes', 'permisos' => ['reportes.ver'], 'icono' => 'M4 20h16M7 16V9M12 16V5M17 16v-4'],
+        ['ruta' => 'abandonos.index', 'patron' => 'abandonos.*', 'texto' => 'Equipos no retirados', 'permisos' => ['inventario.ajustar', 'ordenes.entregar'], 'icono' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
         ['ruta' => 'reabastecimiento.index', 'patron' => 'reabastecimiento.*', 'texto' => 'Qué falta comprar', 'permisos' => ['inventario.ver'], 'icono' => 'M12 9v4m0 4h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z'],
         ['ruta' => 'inventario.index', 'patron' => 'inventario.*', 'texto' => 'Inventario', 'permisos' => ['inventario.ver'], 'icono' => 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'],
     ];

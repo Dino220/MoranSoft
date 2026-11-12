@@ -236,6 +236,14 @@ class OrdenServicio extends Model
     }
 
     /**
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne<AbandonoEquipo, $this>
+     */
+    public function abandono(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(AbandonoEquipo::class, 'orden_servicio_id');
+    }
+
+    /**
      * @return BelongsTo<Cliente, $this>
      */
     public function cliente(): BelongsTo
