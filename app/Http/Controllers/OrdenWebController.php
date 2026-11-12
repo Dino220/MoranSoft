@@ -10,7 +10,9 @@ use App\Models\OrdenServicio;
 use App\Models\Servicio;
 use App\Models\SesionTrabajo;
 use App\Models\SolicitudInsumo;
+use App\Models\Taller;
 use App\Models\Usuario;
+use App\Services\ParametrosTaller;
 use App\Services\UsoInsumosBase;
 use DomainException;
 use Illuminate\Contracts\View\View;
@@ -70,7 +72,7 @@ class OrdenWebController extends Controller
                 : collect(),
             'insumosBase' => InsumoBase::with('producto')->get(),
             'usoBaseRegistrado' => app(UsoInsumosBase::class)->yaRegistrado($orden),
-            'precioCerrado' => (new \App\Services\ParametrosTaller)->precioCerrado(\App\Models\Taller::findOrFail($orden->taller_id)),
+            'precioCerrado' => (new ParametrosTaller)->precioCerrado(Taller::findOrFail($orden->taller_id)),
             'ampliaciones' => AmpliacionOrden::with('solicitante')->where('orden_servicio_id', $orden->id)->latest('id')->get(),
             'serviciosCatalogo' => Servicio::where('activo', true)->orderBy('nombre')->get(['id', 'nombre']),
             'solicitudesInsumo' => SolicitudInsumo::with(['producto', 'solicitante'])->where('orden_servicio_id', $orden->id)->latest('id')->get(),
