@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('moransoft:respaldo')
     ->dailyAt(config('moransoft.respaldos.hora'))
     ->withoutOverlapping();
+
+Schedule::command('moransoft:avisos')
+    ->dailyAt('08:00')
+    ->withoutOverlapping();

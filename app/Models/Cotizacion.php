@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
+use App\Services\Notificador;
 use App\Services\ParametrosTaller;
 use Database\Factories\CotizacionFactory;
 use DomainException;
@@ -111,6 +112,12 @@ class Cotizacion extends Model
         }
 
         $this->cambiarEstado(self::ENVIADA, [self::BORRADOR]);
+
+        $cliente = Cliente::withoutGlobalScopes()->find($this->cliente_id);
+
+        if ($cliente !== null) {
+            app(Notificador::class)->plantillaParaCliente('cotizacion_lista', $cliente, null, ['orden' => (string) $this->numero], 'cotizacion:'.$this->id.':emitida');
+        }
     }
 
     public function aprobar(): void

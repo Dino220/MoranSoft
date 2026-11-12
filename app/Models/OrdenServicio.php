@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
+use App\Services\Notificador;
 use Carbon\CarbonInterface;
 use Database\Factories\OrdenServicioFactory;
 use DomainException;
@@ -200,7 +201,9 @@ class OrdenServicio extends Model
             throw new DomainException('La orden tiene saldo pendiente y no puede entregarse.');
         }
 
-        DB::transaction(function () use ($nuevo, $anterior, $usuario, $comentario) {
+        $cambio = null;
+
+        DB::transaction(function () use ($nuevo, $anterior, $usuario, $comentario, &$cambio) {
             $this->estado = $nuevo;
 
             if ($nuevo === self::ESTADO_ENTREGADO) {
@@ -210,7 +213,7 @@ class OrdenServicio extends Model
 
             $this->save();
 
-            OrdenEstado::create([
+            $cambio = OrdenEstado::create([
                 'orden_servicio_id' => $this->id,
                 'estado_anterior' => $anterior,
                 'estado_nuevo' => $nuevo,
@@ -218,6 +221,12 @@ class OrdenServicio extends Model
                 'comentario' => $comentario,
             ]);
         });
+
+        $cliente = Cliente::withoutGlobalScopes()->find($this->cliente_id);
+
+        if ($cliente !== null) {
+            app(Notificador::class)->plantillaParaCliente('estado_'.$nuevo, $cliente, $this, [], 'estado:'.$this->id.':'.$cambio?->id);
+        }
     }
 
     /**
@@ -462,6 +471,15 @@ class OrdenServicio extends Model
             $this->tecnico_id = $tecnico->id;
             $this->save();
         });
+
+        app(Notificador::class)->paraUsuario(
+            $tecnico,
+            'orden_asignada',
+            'Nueva orden asignada',
+            "Le asignaron la orden {$this->numero}: {$this->falla_reportada}",
+            $this,
+            'asignacion:'.$this->id.':'.$tecnico->id.':'.now()->format('YmdHis'),
+        );
     }
 
     /**

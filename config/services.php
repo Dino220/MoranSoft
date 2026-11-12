@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Notificaciones push (Firebase Cloud Messaging, API HTTP v1). Sin estos datos, los avisos solo quedan en la bandeja de la app.
+    'fcm' => [
+        'project_id' => env('FCM_PROJECT_ID'),
+        'credentials' => env('FCM_CREDENTIALS'),
+    ],
+
 ];
