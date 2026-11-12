@@ -29,10 +29,13 @@
 
     <section class="panel mt-6">
         <h2 class="border-b border-borde px-5 py-3 font-semibold">Cotizado frente al cierre real</h2>
-        @php($perdidas = $cierres->filter(fn ($c) => $c['final'] - $c['costo'] < 0))
+        @php
+            $perdidas = $cierres->filter(fn ($c) => $c['final'] - $c['costo'] < 0);
+            $absorbido = $perdidas->sum(fn ($c) => $c['costo'] - $c['final']);
+        @endphp
         @if ($perdidas->isNotEmpty())
             <p class="border-b border-borde bg-peligro/5 px-5 py-3 text-sm text-peligro">
-                <b>Absorbido por el taller:</b> ${{ number_format($perdidas->sum(fn ($c) => $c['costo'] - $c['final']), 2) }} en {{ $perdidas->count() }} {{ $perdidas->count() === 1 ? 'trabajo que costó' : 'trabajos que costaron' }} más de lo cobrado. Revise el precio de esos servicios en Costeo.
+                <b>Absorbido por el taller:</b> ${{ number_format($absorbido, 2) }} en {{ $perdidas->count() }} {{ $perdidas->count() === 1 ? 'trabajo que costó' : 'trabajos que costaron' }} más de lo cobrado. Revise el precio de esos servicios en Costeo.
             </p>
         @endif
         <div class="overflow-x-auto">
