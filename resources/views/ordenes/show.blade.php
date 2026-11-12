@@ -1,6 +1,9 @@
 <x-app-layout :titulo="'Orden '.$orden->numero">
     <x-slot name="header">Orden {{ $orden->numero }}</x-slot>
     <x-slot name="acciones">
+        @if (auth()->user()->tienePermiso('ordenes.crear') || auth()->user()->tienePermiso('ordenes.cambiar_estado'))
+            <a href="{{ route('avisos.index', ['orden' => $orden->id]) }}" class="btn-secundario">Enviar aviso al cliente</a>
+        @endif
         <a href="{{ route('ordenes.comprobante', $orden->id) }}" target="_blank" class="btn-secundario">Comprobante de ingreso</a>
     </x-slot>
 

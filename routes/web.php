@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbandonoWebController;
 use App\Http\Controllers\AmpliacionOrdenWebController;
+use App\Http\Controllers\AvisoWebController;
 use App\Http\Controllers\CasoCotizacionWebController;
 use App\Http\Controllers\CategoriaProductoWebController;
 use App\Http\Controllers\CompraWebController;
@@ -88,6 +89,16 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permiso:parametros.editar')->prefix('empresa')->name('empresa.')->group(function () {
         Route::get('/', [EmpresaWebController::class, 'edit'])->name('edit');
         Route::put('/', [EmpresaWebController::class, 'update'])->name('update');
+    });
+
+    Route::middleware('permiso:ordenes.crear,ordenes.cambiar_estado,cotizacion.emitir')->prefix('avisos')->name('avisos.')->group(function () {
+        Route::get('/', [AvisoWebController::class, 'index'])->name('index');
+        Route::post('/', [AvisoWebController::class, 'enviar'])->name('enviar');
+    });
+
+    Route::middleware('permiso:parametros.editar')->group(function () {
+        Route::get('/avisos/plantillas', [AvisoWebController::class, 'plantillas'])->name('avisos.plantillas');
+        Route::put('/avisos/plantillas/{id}', [AvisoWebController::class, 'actualizarPlantilla'])->whereNumber('id')->name('avisos.plantillas.actualizar');
     });
 
     Route::middleware('permiso:roles.gestionar')->prefix('roles')->name('roles.')->group(function () {
