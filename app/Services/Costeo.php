@@ -60,7 +60,7 @@ class Costeo
         $compras = InventarioLote::withoutGlobalScopes()
             ->where('sucursal_id', $sucursal->id)
             ->where('producto_id', $producto->id)
-            ->where('referencia_compra', '!=', 'ABANDONO');
+            ->where(fn ($q) => $q->whereNull('referencia_compra')->orWhere('referencia_compra', '!=', 'ABANDONO'));
 
         if ($metodo === self::METODO_PROMEDIO) {
             $con = (clone $compras)->where('cantidad_disponible', '>', 0)->get(['costo_unitario', 'cantidad_disponible']);
@@ -179,8 +179,7 @@ class Costeo
 
         $lotes = InventarioLote::withoutGlobalScopes()
             ->where('sucursal_id', $sucursal->id)
-            ->where('referencia_compra', '!=', 'ABANDONO')
-            ->where('referencia_compra', '!=', 'AJUSTE')
+            ->where(fn ($q) => $q->whereNull('referencia_compra')->orWhereNotIn('referencia_compra', ['ABANDONO', 'AJUSTE']))
             ->orderBy('fecha_ingreso')->orderBy('id')
             ->get(['producto_id', 'proveedor_id', 'costo_unitario'])
             ->groupBy('producto_id');

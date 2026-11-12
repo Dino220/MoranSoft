@@ -523,7 +523,7 @@ class Inventario
 
         // El costo simbólico de los repuestos recuperados de equipos abandonados no es un costo de compra:
         // solo se usa si el producto nunca se ha comprado.
-        $lote = $lotes()->where('referencia_compra', '!=', 'ABANDONO')->first() ?? $lotes()->first();
+        $lote = $lotes()->where(fn ($q) => $q->whereNull('referencia_compra')->orWhere('referencia_compra', '!=', 'ABANDONO'))->first() ?? $lotes()->first();
 
         return $lote === null ? null : (float) $lote->costo_unitario;
     }
