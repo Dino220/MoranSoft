@@ -7,10 +7,10 @@ use App\Models\Sucursal;
 use App\Models\Usuario;
 use App\Services\GestionUsuarios;
 use DomainException;
-use Illuminate\Support\Collection;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class UsuarioWebController extends Controller
 {

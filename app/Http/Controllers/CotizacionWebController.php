@@ -507,6 +507,7 @@ class CotizacionWebController extends Controller
         return view('cotizaciones.cliente', [
             'cotizacion' => $cotizacion,
             'taller' => Taller::findOrFail($cotizacion->taller_id),
+            'notaPrecio' => (new ParametrosTaller)->notaDePrecio(Taller::findOrFail($cotizacion->taller_id)),
             'lineas' => $pdf->lineas($cotizacion),
         ]);
     }

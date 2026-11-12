@@ -17,6 +17,7 @@ use App\Models\Taller;
 use App\Models\Usuario;
 use App\Services\CierresDeTrabajo;
 use Database\Seeders\PermisoSeeder;
+use App\Services\ParametrosTaller;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -99,6 +100,8 @@ class OperacionContadorTest extends TestCase
 
     public function test_trabajo_adicional_propuesto_y_aprobado_se_suma_a_la_orden(): void
     {
+        (new ParametrosTaller)->establecer($this->taller, 'politica_precio', 2, $this->propietario);
+
         $this->actingAs($this->tecnico)->post('/ordenes/'.$this->orden->id.'/ampliaciones', [
             'descripcion' => 'Cambio de ventilador', 'precio' => 15, 'motivo' => 'El ventilador está trabado',
         ])->assertSessionHas('exito');
@@ -120,6 +123,8 @@ class OperacionContadorTest extends TestCase
 
     public function test_trabajo_adicional_rechazado_no_cambia_la_orden(): void
     {
+        (new ParametrosTaller)->establecer($this->taller, 'politica_precio', 2, $this->propietario);
+
         $this->actingAs($this->tecnico)->post('/ordenes/'.$this->orden->id.'/ampliaciones', ['descripcion' => 'Extra', 'precio' => 10, 'motivo' => 'Se vio otra falla'])->assertSessionHas('exito');
         $a = AmpliacionOrden::firstOrFail();
 
@@ -131,6 +136,8 @@ class OperacionContadorTest extends TestCase
 
     public function test_el_motivo_del_trabajo_adicional_es_obligatorio(): void
     {
+        (new ParametrosTaller)->establecer($this->taller, 'politica_precio', 2, $this->propietario);
+
         $this->actingAs($this->tecnico)->post('/ordenes/'.$this->orden->id.'/ampliaciones', ['descripcion' => 'Extra', 'precio' => 10])->assertSessionHasErrors('motivo');
     }
 

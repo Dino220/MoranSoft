@@ -32,6 +32,8 @@ class ParametrosTaller
         'dias_para_retirar' => 60,
         'bodegaje_diario' => 0.75,
         'cotizacion_mano_obra_incluida' => 1,
+        // 1 = precio cerrado (el taller asume cualquier costo extra), 2 = se pueden proponer trabajos adicionales que el cliente aprueba.
+        'politica_precio' => 1,
         'reabastecer_aviso_porcentaje' => 25,
         // Costeo: 1 = último costo de compra, 2 = promedio ponderado de lo que hay en stock, 3 = el mayor de las últimas 3 compras.
         'metodo_costo' => 1,
@@ -120,5 +122,23 @@ class ParametrosTaller
         if (! array_key_exists($clave, self::POR_DEFECTO)) {
             throw new DomainException("El parámetro {$clave} no existe.");
         }
+    }
+
+    /**
+     * Si el taller trabaja con precio cerrado: lo cotizado es lo que se cobra y cualquier costo extra lo asume el taller.
+     */
+    public function precioCerrado(Taller $taller): bool
+    {
+        return (int) $this->obtener($taller, 'politica_precio') !== 2;
+    }
+
+    /**
+     * Nota legal al pie de la cotización según la política de precio del taller.
+     */
+    public function notaDePrecio(Taller $taller): string
+    {
+        return $this->precioCerrado($taller)
+            ? 'Esta cotización es un presupuesto y no constituye factura. El precio indicado es el valor final de la reparación: no cambiará durante el trabajo.'
+            : 'Esta cotización es un presupuesto y no constituye factura. El valor final puede variar si durante la reparación se encuentran fallas adicionales, que se consultarán con usted antes de continuar.';
     }
 }

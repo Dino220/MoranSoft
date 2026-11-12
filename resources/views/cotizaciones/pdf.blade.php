@@ -144,7 +144,7 @@
     </tr>
 </table>
 
-<p class="peq" style="margin-top:20px;">Esta cotización es un presupuesto y no constituye factura. El valor final puede variar si durante la reparación se encuentran fallas adicionales, que se consultarán con usted antes de continuar.</p>
+<p class="peq" style="margin-top:20px;">{{ $notaPrecio }}</p>
 <p style="margin-top:30px;">Atentamente,<br><span class="negrita">{{ $taller->nombre }}</span></p>
 </body>
 </html>

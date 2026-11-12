@@ -94,7 +94,7 @@
         <p class="nota"><strong>Observaciones:</strong> {!! nl2br(e($cotizacion->observaciones)) !!}</p>
     @endif
 
-    <p class="nota">Esta cotización es un presupuesto informativo y no constituye factura. El valor final puede variar si durante la reparación se encuentran fallas adicionales, que se consultarán con usted antes de continuar.</p>
+    <p class="nota">{{ $notaPrecio }}</p>
 
     <div class="firmas"><div>Aprobado por el cliente</div><div>{{ $taller->nombre }}</div></div>
 </div>

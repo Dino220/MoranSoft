@@ -97,6 +97,7 @@ class CotizacionPdf
             'lineas' => $lineas,
             'totales' => $totales,
             'descuento' => round((float) $cotizacion->detalles->sum('descuento'), 2),
+            'notaPrecio' => (new ParametrosTaller)->notaDePrecio($taller),
             'condiciones' => $cotizacion->condiciones ?? ($taller->configuracion['cotizacion_condiciones'] ?? null),
             'logo' => $this->logoEnLinea($taller),
         ];

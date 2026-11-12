@@ -6,6 +6,8 @@ use App\Models\AmpliacionOrden;
 use App\Models\OrdenServicio;
 use App\Models\Servicio;
 use App\Models\Sucursal;
+use App\Models\Taller;
+use App\Services\ParametrosTaller;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +30,10 @@ class AmpliacionOrdenWebController extends Controller
 
         if (in_array($orden->estado, [OrdenServicio::ESTADO_ENTREGADO, OrdenServicio::ESTADO_CANCELADO], true)) {
             return back()->withErrors(['accion' => 'La orden ya está cerrada.']);
+        }
+
+        if ((new ParametrosTaller)->precioCerrado(Taller::findOrFail($orden->taller_id))) {
+            return back()->withErrors(['accion' => 'Este taller trabaja con precio cerrado: el taller asume los costos adicionales y no se proponen trabajos extra.']);
         }
 
         $servicio = ! empty($datos['servicio_id']) ? Servicio::find($datos['servicio_id']) : null;

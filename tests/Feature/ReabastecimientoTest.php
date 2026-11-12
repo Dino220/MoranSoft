@@ -101,7 +101,6 @@ class ReabastecimientoTest extends TestCase
         $this->actingAs($this->usuario)->get(route('reabastecimiento.index'))
             ->assertOk()->assertSee('Qué falta comprar')->assertSee('Producto AGO')->assertSee('Sin proveedor definido');
 
-
         $this->actingAs($this->usuario)->get(route('reabastecimiento.index', ['estado' => 'pronto']))
             ->assertOk()->assertDontSee('Producto AGO');
 

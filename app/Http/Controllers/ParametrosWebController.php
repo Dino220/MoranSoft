@@ -27,6 +27,7 @@ class ParametrosWebController extends Controller
                 'iva_porcentaje' => ['IVA', '%', 'Impuesto que se suma a los comprobantes.'],
                 'margen_servicios_porcentaje' => ['Margen por defecto de un servicio nuevo', '%', 'Ganancia sobre el costo con la que nace cada servicio.'],
                 'margen_minimo_porcentaje' => ['Margen mínimo permitido', '%', 'Por debajo de costo + este margen, la cotización pide autorización.'],
+                'politica_precio' => ['Política de precio', ['1' => 'Precio cerrado: el taller asume cualquier costo extra', '2' => 'Con trabajos adicionales que el cliente aprueba'], 'Cerrado: lo cotizado es lo que se cobra. Con adicionales: si aparece otra falla, se propone un trabajo extra que se suma a la orden.'],
                 'cotizacion_validez_dias' => ['Validez de la cotización', 'días', 'Tiempo que se respeta el precio cotizado.'],
                 'garantia_dias_defecto' => ['Garantía por defecto', 'días', 'Garantía de la reparación si no se indica otra.'],
                 'cotizacion_mano_obra_incluida' => ['Mano de obra dentro del precio del repuesto', ['1' => 'Sí (como trabaja el taller)', '0' => 'No, se cobra aparte'], 'Si es Sí, la cotización muestra el repuesto con la mano de obra ya sumada.'],

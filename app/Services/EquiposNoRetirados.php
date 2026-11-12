@@ -8,9 +8,11 @@ use App\Models\OrdenEstado;
 use App\Models\OrdenNota;
 use App\Models\OrdenServicio;
 use App\Models\Producto;
+use App\Models\Sucursal;
 use App\Models\Taller;
 use App\Models\Usuario;
 use DomainException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -122,7 +124,7 @@ class EquiposNoRetirados
         DB::transaction(function () use ($abandono, $repuestos, $usuario, $motivo) {
             foreach ($repuestos as $r) {
                 $producto = Producto::findOrFail((int) $r['producto_id']);
-                $sucursal = $abandono->sucursal_id ? \App\Models\Sucursal::findOrFail($abandono->sucursal_id) : null;
+                $sucursal = $abandono->sucursal_id ? Sucursal::findOrFail($abandono->sucursal_id) : null;
                 $lote = app(Inventario::class)->registrarAbandono($sucursal, $producto, (float) $r['cantidad'], $usuario, $motivo);
 
                 AbandonoRepuesto::create([
@@ -175,7 +177,7 @@ class EquiposNoRetirados
      * Fecha en que cada orden entró a su estado actual (la última vez); si no hay historial, la de creación.
      *
      * @param  Collection<int, OrdenServicio>  $ordenes
-     * @return array<int, \Illuminate\Support\Carbon>
+     * @return array<int, Carbon>
      */
     private function fechasDeEstado(Collection $ordenes): array
     {

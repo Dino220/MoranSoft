@@ -70,6 +70,7 @@ class OrdenWebController extends Controller
                 : collect(),
             'insumosBase' => InsumoBase::with('producto')->get(),
             'usoBaseRegistrado' => app(UsoInsumosBase::class)->yaRegistrado($orden),
+            'precioCerrado' => (new \App\Services\ParametrosTaller)->precioCerrado(\App\Models\Taller::findOrFail($orden->taller_id)),
             'ampliaciones' => AmpliacionOrden::with('solicitante')->where('orden_servicio_id', $orden->id)->latest('id')->get(),
             'serviciosCatalogo' => Servicio::where('activo', true)->orderBy('nombre')->get(['id', 'nombre']),
             'solicitudesInsumo' => SolicitudInsumo::with(['producto', 'solicitante'])->where('orden_servicio_id', $orden->id)->latest('id')->get(),

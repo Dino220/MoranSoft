@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
+use App\Services\Costeo;
 use App\Services\Inventario;
 use App\Services\ParametrosTaller;
 use DomainException;
@@ -68,7 +69,7 @@ class Servicio extends Model
      */
     public function costear(Sucursal $sucursal): array
     {
-        return app(\App\Services\Costeo::class)->costear($this, $sucursal);
+        return app(Costeo::class)->costear($this, $sucursal);
     }
 
     /**

@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CosteoHistorial;
 use App\Models\InsumoBase;
 use App\Models\Servicio;
 use App\Models\Sucursal;
-use App\Models\CosteoHistorial;
 use App\Models\Taller;
 use App\Services\Costeo;
+use App\Services\ParametrosTaller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ class CosteoWebController extends Controller
             'metodo' => Costeo::METODOS[$costeo->metodo($taller)],
             'variaciones' => $sucursal ? $costeo->variaciones($sucursal) : collect(),
             'indirectoPorHora' => $costeo->indirectoPorHora($taller),
-            'merma' => (float) (new \App\Services\ParametrosTaller)->obtener($taller, 'merma_porcentaje'),
+            'merma' => (float) (new ParametrosTaller)->obtener($taller, 'merma_porcentaje'),
         ]);
     }
 

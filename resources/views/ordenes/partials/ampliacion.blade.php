@@ -1,6 +1,6 @@
 @php
     $cerradaA = in_array($orden->estado, ['ENTREGADO', 'CANCELADO'], true);
-    $puedeProponer = ! $cerradaA && (auth()->user()->tienePermiso('mesa.operar') || auth()->user()->tienePermiso('ordenes.cambiar_estado'));
+    $puedeProponer = ! $cerradaA && ! ($precioCerrado ?? false) && (auth()->user()->tienePermiso('mesa.operar') || auth()->user()->tienePermiso('ordenes.cambiar_estado'));
     $esDuenoA = auth()->user()->tienePermiso('servicios.gestionar');
 @endphp
 @if ($puedeProponer || $ampliaciones->isNotEmpty())
