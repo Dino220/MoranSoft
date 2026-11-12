@@ -81,7 +81,7 @@ class ProveedoresTest extends TestCase
 
     public function test_un_tecnico_no_puede_administrar_proveedores(): void
     {
-        $rol = (int) Rol::query()->where('nombre', Rol::TECNICO)->whereNull('taller_id')->value('id');
+        $rol = (int) Rol::query()->where('nombre', 'TECNICO')->whereNull('taller_id')->value('id');
         $tecnico = Usuario::factory()->create(['taller_id' => $this->taller->id, 'rol_id' => $rol]);
 
         $this->actingAs($tecnico)->get(route('proveedores.index'))->assertForbidden();
