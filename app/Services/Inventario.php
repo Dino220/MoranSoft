@@ -515,12 +515,15 @@ class Inventario
      */
     public function ultimoCosto(Sucursal $sucursal, Producto $producto): ?float
     {
-        $lote = InventarioLote::withoutGlobalScopes()
+        $lotes = fn () => InventarioLote::withoutGlobalScopes()
             ->where('sucursal_id', $sucursal->id)
             ->where('producto_id', $producto->id)
             ->orderByDesc('fecha_ingreso')
-            ->orderByDesc('id')
-            ->first();
+            ->orderByDesc('id');
+
+        // El costo simbólico de los repuestos recuperados de equipos abandonados no es un costo de compra:
+        // solo se usa si el producto nunca se ha comprado.
+        $lote = $lotes()->where('referencia_compra', '!=', 'ABANDONO')->first() ?? $lotes()->first();
 
         return $lote === null ? null : (float) $lote->costo_unitario;
     }

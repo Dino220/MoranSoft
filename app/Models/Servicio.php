@@ -64,62 +64,11 @@ class Servicio extends Model
      * Costeo del servicio para una sucursal: insumos al último costo de compra de esa sucursal,
      * mano de obra estándar y margen. Los insumos que nunca se han comprado no suman y se avisan.
      *
-     * @return array{costo_insumos: float, costo_insumos_base: float, costo_mano_obra: float, costo_total: float, margen_porcentaje: float, precio_sugerido: float, insumos_sin_costo: array<int, string>}
+     * @return array{costo_insumos: float, costo_insumos_base: float, merma: float, costo_mano_obra: float, costo_indirecto: float, costo_total: float, margen_porcentaje: float, precio_sugerido: float, utilidad: float, metodo: int, insumos_sin_costo: array<int, string>}
      */
     public function costear(Sucursal $sucursal): array
     {
-        $inventario = app(Inventario::class);
-        $costoInsumos = 0.0;
-        $sinCosto = [];
-
-        $insumos = $this->insumos()
-            ->with(['producto' => fn ($consulta) => $consulta->withoutGlobalScopes()->withTrashed()])
-            ->get();
-
-        foreach ($insumos as $insumo) {
-            $costo = $inventario->ultimoCosto($sucursal, $insumo->producto);
-
-            if ($costo === null) {
-                $sinCosto[] = $insumo->producto->nombre;
-
-                continue;
-            }
-
-            $costoInsumos += (float) $insumo->cantidad * $costo;
-        }
-
-        // Insumos mínimos de cualquier trabajo (estaño, flux, alcohol…).
-        $costoBase = 0.0;
-        $base = InsumoBase::query()
-            ->with(['producto' => fn ($consulta) => $consulta->withoutGlobalScopes()->withTrashed()])
-            ->get();
-
-        foreach ($base as $insumo) {
-            $costo = $inventario->ultimoCosto($sucursal, $insumo->producto);
-
-            if ($costo === null) {
-                $sinCosto[] = $insumo->producto->nombre;
-
-                continue;
-            }
-
-            $costoBase += (float) $insumo->cantidad * $costo;
-        }
-
-        $costoInsumos += $costoBase;
-
-        $costoManoObra = round((float) $this->horas_estandar * (float) $this->tarifa_hora, 2);
-        $costoTotal = round($costoInsumos + $costoManoObra, 2);
-
-        return [
-            'costo_insumos' => round($costoInsumos, 2),
-            'costo_insumos_base' => round($costoBase, 2),
-            'costo_mano_obra' => $costoManoObra,
-            'costo_total' => $costoTotal,
-            'margen_porcentaje' => (float) $this->margen_porcentaje,
-            'precio_sugerido' => round($costoTotal * (1 + (float) $this->margen_porcentaje / 100), 2),
-            'insumos_sin_costo' => $sinCosto,
-        ];
+        return app(\App\Services\Costeo::class)->costear($this, $sucursal);
     }
 
     /**

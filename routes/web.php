@@ -16,6 +16,7 @@ use App\Http\Controllers\InsumoBaseWebController;
 use App\Http\Controllers\InventarioWebController;
 use App\Http\Controllers\MesaTrabajoController;
 use App\Http\Controllers\OrdenWebController;
+use App\Http\Controllers\ParametrosWebController;
 use App\Http\Controllers\ProductoWebController;
 use App\Http\Controllers\ProveedorWebController;
 use App\Http\Controllers\ReabastecimientoWebController;
@@ -88,6 +89,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/', [EmpresaWebController::class, 'update'])->name('update');
     });
 
+    Route::middleware('permiso:parametros.editar')->group(function () {
+        Route::get('/parametros', [ParametrosWebController::class, 'edit'])->name('parametros.edit');
+        Route::put('/parametros', [ParametrosWebController::class, 'update'])->name('parametros.update');
+    });
+
     Route::get('/mesa', MesaTrabajoController::class)->middleware('permiso:mesa.operar')->name('mesa.index');
 
     Route::get('/equilibrio', [EquilibrioWebController::class, 'index'])->middleware('permiso:reportes.ver')->name('equilibrio.index');
@@ -126,6 +132,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permiso:servicios.gestionar')->group(function () {
         Route::get('/costeo', [CosteoWebController::class, 'index'])->name('costeo.index');
         Route::patch('/costeo/{id}', [CosteoWebController::class, 'update'])->whereNumber('id')->name('costeo.update');
+        Route::post('/costeo/foto', [CosteoWebController::class, 'foto'])->name('costeo.foto');
     });
 
     Route::middleware('permiso:servicios.gestionar')->prefix('insumos-base')->name('insumos-base.')->group(function () {

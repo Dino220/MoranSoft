@@ -33,6 +33,12 @@ class ParametrosTaller
         'bodegaje_diario' => 0.75,
         'cotizacion_mano_obra_incluida' => 1,
         'reabastecer_aviso_porcentaje' => 25,
+        // Costeo: 1 = último costo de compra, 2 = promedio ponderado de lo que hay en stock, 3 = el mayor de las últimas 3 compras.
+        'metodo_costo' => 1,
+        'merma_porcentaje' => 0,
+        'gastos_fijos_en_costo' => 0,
+        'horas_productivas_mes' => 120,
+        'alerta_variacion_costo_porcentaje' => 10,
     ];
 
     /**
