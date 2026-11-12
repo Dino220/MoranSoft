@@ -1,3 +1,109 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html { @apply bg-fondo text-tinta; }
+    body { @apply font-sans antialiased; }
+    h1, h2 { @apply tracking-tight; }
+    :focus-visible { @apply outline outline-2 outline-offset-2 outline-acento; }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+
+    [x-cloak] { display: none !important; }
+}
+
+@layer components {
+    .btn { @apply inline-flex min-h-[2.75rem] cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none; }
+    .btn-primario { @apply btn bg-acento text-white hover:bg-acento-oscuro; }
+    .btn-marca { @apply btn bg-marca text-white hover:bg-marca-claro; }
+    .btn-secundario { @apply btn border border-borde bg-white text-tinta hover:bg-plomo-100; }
+    .btn-cielo { @apply btn bg-cielo text-marca-oscuro hover:bg-cielo-claro; }
+    .btn-peligro { @apply btn bg-peligro text-white hover:opacity-90; }
+    .campo { @apply block min-h-[2.75rem] w-full rounded-md border-borde bg-white text-tinta shadow-none focus:border-acento focus:ring-acento; }
+    .etiqueta { @apply mb-1 block text-sm font-semibold text-tinta; }
+    .panel { @apply rounded-lg border border-borde bg-white transition duration-200 hover:-translate-y-1 hover:shadow-xl; }
+    /* Panel con menús desplegables: sin saltito al pasar el mouse y por encima de lo que sigue. */
+    .panel-quieto { @apply relative z-10 hover:translate-y-0 hover:shadow-none focus-within:z-30; }
+    .tabla { @apply w-full text-left text-sm; }
+    .tabla thead th { @apply border-b border-borde bg-plomo-100 px-4 py-2 font-semibold text-plomo-600; }
+    .tabla tbody td { @apply border-b border-plomo-200 px-4 py-3 align-top; }
+    .tabla tbody tr { @apply transition-transform duration-150; }
+    .tabla tbody tr:hover { @apply translate-x-1; }
+    .tabla tbody tr:hover td { @apply bg-cielo-palido; }
+    .tabla tbody tr:last-child td { @apply border-b-0; }
+    .num { @apply text-right tabular-nums; }
+    .salto { @apply sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-marca; }
+
+    /* El color del estado nunca va solo: siempre acompaña al texto. */
+    .insignia { @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1 text-[0.8125rem] font-semibold; }
+    .insignia::before { content: ''; @apply h-2 w-2 rounded-full bg-current; }
+    .insignia-RECIBIDO, .insignia-BORRADOR { @apply border-plomo-400 bg-plomo-100 text-plomo-700; }
+    .insignia-EN_DIAGNOSTICO, .insignia-ENVIADA { @apply border-cielo bg-cielo-suave text-acento-oscuro; }
+    .insignia-ESPERANDO_APROBACION { @apply border-alerta bg-alerta/10 text-[#8a5a00]; }
+    .insignia-EN_REPARACION, .insignia-APROBADA { @apply border-marca bg-marca text-white; }
+    .insignia-LISTO, .insignia-ENTREGADO, .insignia-CONVERTIDA { @apply border-exito bg-exito/10 text-exito; }
+    .insignia-CANCELADO, .insignia-RECHAZADA { @apply border-peligro bg-peligro/10 text-peligro; }
+
+    /* Barras de calibración: firma visual de la marca, solo en azules. */
+    .barras-prueba {
+        background: linear-gradient(90deg, #F0F9FF 0 14.28%, #BAE6FD 0 28.56%, #38BDF8 0 42.84%, #0EA5E9 0 57.12%, #0369A1 0 71.4%, #0C4A6E 0 85.68%, #082F49 0 100%);
+    }
+}
+
+/* Movimiento: pocas piezas, lentas, y solo con transform/opacity. Se apaga con prefers-reduced-motion. */
+@keyframes deriva { to { background-position: 56px 56px; } }
+@keyframes anillo { 0% { transform: scale(.55); opacity: .55; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes barrido { from { transform: translateY(-48px); } to { transform: translateY(230px); } }
+@keyframes entrada { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, .55); } 100% { box-shadow: 0 0 0 12px rgba(14, 165, 233, 0); } }
+@keyframes barras-viaje { to { background-position: 200% 0; } }
+
+@layer components {
+    /* Rejilla de calibración que se desplaza despacio. */
+    .fondo-rejilla {
+        background-image:
+            linear-gradient(rgba(56, 189, 248, .10) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(56, 189, 248, .10) 1px, transparent 1px);
+        background-size: 56px 56px;
+        animation: deriva 14s linear infinite;
+    }
+
+    .anillo { @apply pointer-events-none absolute rounded-full border-2 border-cielo-claro/60; animation: anillo 5s ease-out infinite; }
+    .flota { animation: flota 6s ease-in-out infinite; }
+    .barrido { animation: barrido 4.5s linear infinite; }
+    .entra { animation: entrada .7s ease-out both; }
+    .latido { animation: latido 1.8s ease-out infinite; }
+    .barras-vivas { background-size: 200% 100%; animation: barras-viaje 18s linear infinite; }
+}
+
+
+/* Interacciones al pasar el cursor */
+@layer components {
+    .tarjeta { @apply transition duration-300 hover:-translate-y-2 hover:rotate-[0.4deg] hover:shadow-2xl hover:border-cielo; }
+    .tarjeta .icono { @apply transition duration-300; }
+    .tarjeta:hover .icono { @apply scale-125 -rotate-6; }
+    .brilla { @apply relative overflow-hidden; }
+    .brilla::after { content: ""; @apply pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-white/40 transition-all duration-700; }
+    .brilla:hover::after { @apply left-[150%]; }
+    .insignia { @apply transition duration-200 hover:scale-110 hover:shadow-lg; }
+    .tv-hover { @apply transition duration-500 hover:scale-105 hover:drop-shadow-[0_0_24px_rgba(56,189,248,.6)]; }
+    .nav-item { @apply transition-all duration-200 hover:translate-x-1.5; }
+    .subraya { @apply bg-[length:0%_2px] bg-bottom bg-no-repeat transition-[background-size] duration-300 hover:bg-[length:100%_2px]; background-image: linear-gradient(currentColor, currentColor); }
+}
+@keyframes sacude { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg) scale(1.15); } 75% { transform: rotate(8deg) scale(1.15); } }
+.sacude:hover { animation: sacude .5s ease-in-out 1; }
+
+.js [data-revela] { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.js [data-revela].visto { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js [data-revela] { opacity: 1; transform: none; } }
+
+@keyframes crece { from { transform: scaleX(0); } }
+@keyframes crece-v { from { transform: scaleY(0); } }
+@keyframes crece-aro { from { stroke-dasharray: 0 100; } }
+.crece { transform-origin: left; animation: crece .9s cubic-bezier(.2,.7,.2,1) both; }
+.crece-v { transform-origin: bottom; animation: crece-v .9s cubic-bezier(.2,.7,.2,1) both; }
+.crece-aro { animation: crece-aro 1.2s ease-out both; }

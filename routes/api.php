@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClienteAuthController;
 use App\Http\Controllers\Api\ClienteOrdenController;
+use App\Http\Controllers\Api\NotificacionApiController;
 use App\Http\Controllers\Api\OrdenController;
 use App\Http\Controllers\SeguimientoController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,12 @@ Route::prefix('cliente')->group(function () {
         Route::get('/me', [ClienteAuthController::class, 'me']);
         Route::get('/ordenes', [ClienteOrdenController::class, 'index']);
         Route::get('/ordenes/{id}', [ClienteOrdenController::class, 'show'])->whereNumber('id');
+        Route::get('/notificaciones', [NotificacionApiController::class, 'index']);
+        Route::get('/notificaciones/contador', [NotificacionApiController::class, 'contador']);
+        Route::post('/notificaciones/leidas', [NotificacionApiController::class, 'leerTodas']);
+        Route::post('/notificaciones/{id}/leida', [NotificacionApiController::class, 'leer'])->whereNumber('id');
+        Route::post('/dispositivos', [NotificacionApiController::class, 'registrarDispositivo']);
+        Route::post('/dispositivos/baja', [NotificacionApiController::class, 'quitarDispositivo']);
     });
 });
 
@@ -32,6 +39,13 @@ Route::middleware(['api.token', 'throttle:120,1'])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
 
     Route::get('/ordenes', [OrdenController::class, 'index']);
+    Route::get('/notificaciones', [NotificacionApiController::class, 'index']);
+    Route::get('/notificaciones/contador', [NotificacionApiController::class, 'contador']);
+    Route::post('/notificaciones/leidas', [NotificacionApiController::class, 'leerTodas']);
+    Route::post('/notificaciones/{id}/leida', [NotificacionApiController::class, 'leer'])->whereNumber('id');
+    Route::post('/dispositivos', [NotificacionApiController::class, 'registrarDispositivo']);
+    Route::post('/dispositivos/baja', [NotificacionApiController::class, 'quitarDispositivo']);
+
     Route::get('/ordenes/{id}', [OrdenController::class, 'show'])->whereNumber('id');
 
     Route::post('/ordenes/{id}/estado', [OrdenController::class, 'cambiarEstado'])

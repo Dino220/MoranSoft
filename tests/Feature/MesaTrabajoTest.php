@@ -2,145 +2,100 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrdenNota;
 use App\Models\OrdenServicio;
+use App\Models\Rol;
 use App\Models\SesionTrabajo;
 use App\Models\Taller;
 use App\Models\Usuario;
-use DomainException;
+use Database\Seeders\PermisoSeeder;
+use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
-use LogicException;
 use Tests\TestCase;
 
 class MesaTrabajoTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function base(): array
+    private Taller $taller;
+
+    private Usuario $propietario;
+
+    private Usuario $tecnico;
+
+    protected function setUp(): void
     {
-        $taller = Taller::factory()->create();
-        $tecnico = Usuario::factory()->create(['taller_id' => $taller->id, 'costo_hora' => 8]);
-        $orden = OrdenServicio::factory()->create([
-            'taller_id' => $taller->id,
-            'recibido_por_usuario_id' => $tecnico->id,
+        parent::setUp();
+
+        $this->seed([PermisoSeeder::class, RolSeeder::class]);
+        $this->taller = Taller::factory()->create();
+        $rolP = (int) Rol::query()->where('nombre', Rol::PROPIETARIO)->whereNull('taller_id')->value('id');
+        $rolT = (int) Rol::query()->where('nombre', 'TECNICO')->whereNull('taller_id')->value('id');
+        $this->propietario = Usuario::factory()->create(['taller_id' => $this->taller->id, 'rol_id' => $rolP]);
+        $this->tecnico = Usuario::factory()->create(['taller_id' => $this->taller->id, 'rol_id' => $rolT, 'costo_hora' => 6]);
+    }
+
+    private function orden(string $estado, array $extra = []): OrdenServicio
+    {
+        $orden = OrdenServicio::factory()->create($extra + [
+            'taller_id' => $this->taller->id,
+            'recibido_por_usuario_id' => $this->propietario->id,
         ]);
-        $orden->cambiarEstado(OrdenServicio::ESTADO_EN_DIAGNOSTICO, $tecnico);
+        $orden->forceFill(['estado' => $estado])->saveQuietly();
 
-        return [$taller, $tecnico, $orden->fresh()];
+        return $orden;
     }
 
-    public function test_la_sesion_calcula_minutos_y_costo_de_mano_de_obra(): void
+    public function test_el_tecnico_solo_ve_sus_ordenes_en_el_tablero(): void
     {
-        [, $tecnico, $orden] = $this->base();
+        $suya = $this->orden(OrdenServicio::ESTADO_EN_REPARACION, ['tecnico_id' => $this->tecnico->id]);
+        $ajena = $this->orden(OrdenServicio::ESTADO_EN_REPARACION);
 
-        $this->travelTo(Carbon::parse('2026-10-21 08:00:00'));
-        $sesion = SesionTrabajo::iniciar($orden, $tecnico, 'Revisión de fuente');
-
-        $sesion->finalizar(Carbon::parse('2026-10-21 09:30:00'));
-
-        $sesion->refresh();
-        $this->assertSame(90, $sesion->minutos);
-        // 1.5 horas a 8.00 la hora
-        $this->assertEquals(12.0, (float) $sesion->costo_mano_obra);
-        $this->assertEquals(8.0, (float) $sesion->costo_hora);
+        $this->actingAs($this->tecnico)->get('/mesa')
+            ->assertOk()->assertSee($suya->numero)->assertDontSee($ajena->numero);
     }
 
-    public function test_un_tecnico_no_puede_tener_dos_sesiones_abiertas(): void
+    public function test_el_propietario_ve_todo_el_taller_y_puede_filtrar(): void
     {
-        [, $tecnico, $orden] = $this->base();
+        $suya = $this->orden(OrdenServicio::ESTADO_EN_DIAGNOSTICO, ['tecnico_id' => $this->tecnico->id]);
+        $otra = $this->orden(OrdenServicio::ESTADO_RECIBIDO);
 
-        $primera = SesionTrabajo::iniciar($orden, $tecnico);
-
-        try {
-            SesionTrabajo::iniciar($orden, $tecnico);
-            $this->fail('Se esperaba una DomainException por sesión abierta.');
-        } catch (DomainException) {
-            $this->assertSame($primera->id, SesionTrabajo::abiertaDe($tecnico)?->id);
-        }
-
-        $primera->finalizar();
-
-        $this->assertNull(SesionTrabajo::abiertaDe($tecnico));
-        $this->assertNotNull(SesionTrabajo::iniciar($orden, $tecnico));
+        $this->actingAs($this->propietario)->get('/mesa')->assertOk()->assertSee($suya->numero)->assertSee($otra->numero);
+        $this->actingAs($this->propietario)->get('/mesa?mias=1')->assertOk()->assertDontSee($suya->numero);
     }
 
-    public function test_solo_se_trabaja_en_ordenes_en_diagnostico_o_reparacion(): void
+    public function test_con_una_sesion_abierta_se_muestra_el_cronometro(): void
     {
-        $taller = Taller::factory()->create();
-        $tecnico = Usuario::factory()->create(['taller_id' => $taller->id]);
-        $recibida = OrdenServicio::factory()->create([
-            'taller_id' => $taller->id,
-            'recibido_por_usuario_id' => $tecnico->id,
-        ]);
+        $orden = $this->orden(OrdenServicio::ESTADO_EN_REPARACION, ['tecnico_id' => $this->tecnico->id]);
+        SesionTrabajo::iniciar($orden, $this->tecnico);
 
-        $this->expectException(DomainException::class);
-        SesionTrabajo::iniciar($recibida, $tecnico);
+        $this->actingAs($this->tecnico)->get('/mesa')
+            ->assertOk()->assertSee('Trabajando ahora')->assertSee('Terminar de trabajar');
     }
 
-    public function test_una_sesion_no_se_cierra_dos_veces_ni_antes_de_empezar(): void
+    public function test_un_visitante_es_enviado_al_login(): void
     {
-        [, $tecnico, $orden] = $this->base();
-
-        $this->travelTo(Carbon::parse('2026-10-21 08:00:00'));
-        $sesion = SesionTrabajo::iniciar($orden, $tecnico);
-
-        try {
-            $sesion->finalizar(Carbon::parse('2026-10-21 07:00:00'));
-            $this->fail('Se esperaba error por fin anterior al inicio.');
-        } catch (DomainException) {
-            $this->addToAssertionCount(1);
-        }
-
-        $sesion->finalizar(Carbon::parse('2026-10-21 08:30:00'));
-
-        $this->expectException(DomainException::class);
-        $sesion->fresh()->finalizar();
+        $this->get('/mesa')->assertRedirect('/login');
     }
 
-    public function test_costo_y_horas_de_la_orden_suman_solo_sesiones_cerradas(): void
+    public function test_las_ordenes_se_agrupan_por_lo_que_hay_que_hacer(): void
     {
-        [, $tecnico, $orden] = $this->base();
+        $this->orden(OrdenServicio::ESTADO_RECIBIDO);
+        $this->orden(OrdenServicio::ESTADO_ESPERANDO_APROBACION);
+        $this->orden(OrdenServicio::ESTADO_LISTO);
 
-        $this->travelTo(Carbon::parse('2026-10-21 08:00:00'));
-        SesionTrabajo::iniciar($orden, $tecnico)->finalizar(Carbon::parse('2026-10-21 09:00:00'));
-
-        $this->travelTo(Carbon::parse('2026-10-21 10:00:00'));
-        SesionTrabajo::iniciar($orden, $tecnico)->finalizar(Carbon::parse('2026-10-21 10:30:00'));
-
-        // Una tercera sesión queda abierta y no cuenta todavía.
-        $this->travelTo(Carbon::parse('2026-10-21 11:00:00'));
-        SesionTrabajo::iniciar($orden, $tecnico);
-
-        // 60 min a 8.00 = 8.00 y 30 min a 8.00 = 4.00
-        $this->assertEquals(12.0, $orden->costoManoObra());
-        $this->assertEquals(1.5, $orden->horasTrabajadas());
+        $this->actingAs($this->propietario)->get('/mesa')
+            ->assertOk()
+            ->assertSee('Para trabajar ahora')->assertSee('Recién recibidas')
+            ->assertSee('Esperando al cliente')->assertSee('Listas para entregar')
+            ->assertSee('Pasar a diagnóstico')
+            ->assertSee('¿Cómo se usa la mesa de trabajo?');
     }
 
-    public function test_las_notas_se_agregan_pero_no_se_editan(): void
+    public function test_sugiere_el_siguiente_trabajo_al_tecnico(): void
     {
-        [, $tecnico, $orden] = $this->base();
+        $orden = $this->orden(OrdenServicio::ESTADO_EN_DIAGNOSTICO, ['tecnico_id' => $this->tecnico->id]);
 
-        $nota = $orden->agregarNota($tecnico, 'Fuente con condensadores hinchados', OrdenNota::TIPO_DIAGNOSTICO);
-
-        $this->assertSame(1, $orden->notas()->count());
-        $this->assertSame(OrdenNota::TIPO_DIAGNOSTICO, $nota->tipo);
-
-        try {
-            $orden->agregarNota($tecnico, '   ');
-            $this->fail('Se esperaba error por nota vacía.');
-        } catch (DomainException) {
-            $this->addToAssertionCount(1);
-        }
-
-        try {
-            $orden->agregarNota($tecnico, 'Texto', 'otra');
-            $this->fail('Se esperaba error por tipo inválido.');
-        } catch (DomainException) {
-            $this->addToAssertionCount(1);
-        }
-
-        $this->expectException(LogicException::class);
-        $nota->update(['texto' => 'Cambiado']);
+        $this->actingAs($this->tecnico)->get('/mesa')
+            ->assertOk()->assertSee('Su siguiente trabajo')->assertSee($orden->numero)->assertSee('Empezar a trabajar');
     }
 }

@@ -34,12 +34,13 @@ class Inventario
         Usuario $usuario,
         ?string $motivo = null,
         ?int $compraDetalleId = null,
+        string $referenciaTipo = 'compra',
     ): InventarioLote {
         if ($cantidad <= 0) {
             throw new DomainException('La cantidad de entrada debe ser mayor que cero.');
         }
 
-        return DB::transaction(function () use ($sucursal, $producto, $cantidad, $costoUnitario, $proveedor, $referencia, $usuario, $motivo, $compraDetalleId) {
+        return DB::transaction(function () use ($sucursal, $producto, $cantidad, $costoUnitario, $proveedor, $referencia, $usuario, $motivo, $compraDetalleId, $referenciaTipo) {
             $registro = $this->registroSucursal($sucursal, $producto);
 
             $lote = InventarioLote::create([
@@ -67,7 +68,7 @@ class Inventario
                 'cantidad' => $cantidad,
                 'saldo_resultante' => $saldo,
                 'costo_unitario' => $costoUnitario,
-                'referencia_tipo' => 'compra',
+                'referencia_tipo' => $referenciaTipo,
                 'motivo' => $motivo,
                 'usuario_id' => $usuario->id,
                 'fecha' => now(),
@@ -75,6 +76,19 @@ class Inventario
 
             return $lote;
         });
+    }
+
+    /**
+     * Repuestos que se recuperan de un equipo abandonado (no retirado por el cliente).
+     * No se compraron, así que entran a un costo simbólico de $0.01 para no dejar el costo en cero.
+     */
+    public function registrarAbandono(Sucursal $sucursal, Producto $producto, float $cantidad, Usuario $usuario, string $motivo): InventarioLote
+    {
+        if (trim($motivo) === '') {
+            throw new DomainException('Indique de qué equipo abandonado salen los repuestos.');
+        }
+
+        return $this->registrarEntrada($sucursal, $producto, $cantidad, 0.01, null, 'ABANDONO', $usuario, $motivo, null, 'abandono');
     }
 
     /**
@@ -501,12 +515,15 @@ class Inventario
      */
     public function ultimoCosto(Sucursal $sucursal, Producto $producto): ?float
     {
-        $lote = InventarioLote::withoutGlobalScopes()
+        $lotes = fn () => InventarioLote::withoutGlobalScopes()
             ->where('sucursal_id', $sucursal->id)
             ->where('producto_id', $producto->id)
             ->orderByDesc('fecha_ingreso')
-            ->orderByDesc('id')
-            ->first();
+            ->orderByDesc('id');
+
+        // El costo simbólico de los repuestos recuperados de equipos abandonados no es un costo de compra:
+        // solo se usa si el producto nunca se ha comprado.
+        $lote = $lotes()->where(fn ($q) => $q->whereNull('referencia_compra')->orWhere('referencia_compra', '!=', 'ABANDONO'))->first() ?? $lotes()->first();
 
         return $lote === null ? null : (float) $lote->costo_unitario;
     }

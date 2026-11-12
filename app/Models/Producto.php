@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['taller_id', 'categoria_id', 'codigo', 'nombre', 'descripcion', 'unidad', 'precio_venta',
-    'iva_porcentaje', 'requiere_serie', 'activo'])]
+    'mano_obra_incluida', 'iva_porcentaje', 'requiere_serie', 'activo'])]
 class Producto extends Model
 {
     use Auditable, PerteneceAUnTaller, SoftDeletes;

@@ -2,7 +2,12 @@
     $cliente = $orden->cliente;
     $equipo = $orden->equipo;
     $modelo = $equipo?->modelo;
-    $descripcion = trim(implode(' ', array_filter([$modelo?->tipoEquipo?->nombre, $modelo?->marca?->nombre, $modelo?->nombre])));
+    $tipo = $modelo?->tipoEquipo?->nombre;
+    $marca = $modelo?->marca?->nombre;
+    $descripcion = trim(implode(' ', array_filter([$tipo, $marca, $modelo?->nombre])));
+    $ivaPorcentaje = (float) ($lineas->max('iva_porcentaje') ?? 0);
+    $logo = $taller->logoUrl();
+    $dinero = fn ($valor) => '$'.number_format((float) $valor, 2);
 @endphp
 <!doctype html>
 <html lang="es">
@@ -11,26 +16,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Comprobante de ingreso {{ $orden->numero }}</title>
     <style>
-        @page { size: A5; margin: 12mm; }
+        @page { size: A4; margin: 10mm; }
         * { box-sizing: border-box; }
-        body { margin: 0; background: #fff; color: #000; font: 14px/1.4 system-ui, 'Segoe UI', Arial, sans-serif; }
-        .hoja { max-width: 148mm; margin: 0 auto; padding: 8mm; }
-        header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
-        h1 { margin: 0; font: 600 20px/1.2 Georgia, 'Times New Roman', serif; letter-spacing: .02em; }
-        h2 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
-        .chico { font-size: 12px; color: #333; }
-        .num { font: 600 16px/1.2 ui-monospace, Consolas, monospace; text-align: right; }
-        section { margin-bottom: 12px; }
-        dl { margin: 0; display: grid; grid-template-columns: 34mm 1fr; gap: 2px 8px; }
-        dt { color: #333; } dd { margin: 0; }
-        .qr { display: flex; gap: 16px; align-items: center; border: 1px solid #000; border-radius: 8px; padding: 10px; }
-        .qr svg { width: 38mm; height: 38mm; flex: none; display: block; background: #fff; }
-        .qr strong { display: block; font-size: 15px; margin-bottom: 4px; }
-        .corto { font: 600 20px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .1em; margin: 6px 0; }
-        .firmas { display: flex; gap: 24px; margin-top: 28px; }
-        .firmas div { flex: 1; border-top: 1px solid #000; padding-top: 4px; text-align: center; font-size: 12px; }
-        .nota { margin-top: 16px; font-size: 11px; color: #333; }
-        .acciones { max-width: 148mm; margin: 12px auto; padding: 0 8mm; }
+        body { margin: 0; background: #fff; color: #111; font: 12.5px/1.4 system-ui, 'Segoe UI', Arial, sans-serif; }
+        .hoja { max-width: 190mm; margin: 0 auto; padding: 6mm; }
+        .cabecera { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; padding-bottom: 8px; border-bottom: 2px solid #111; }
+        .marca img { max-height: 22mm; max-width: 60mm; object-fit: contain; display: block; }
+        .marca h1 { margin: 0; font: 700 18px/1.2 Georgia, 'Times New Roman', serif; }
+        .marca p { margin: 2px 0 0; color: #444; font-size: 11.5px; }
+        .qr { text-align: center; }
+        .qr svg { width: 30mm; height: 30mm; display: block; margin: 0 auto; background: #fff; }
+        .qr small { display: block; font-size: 10px; color: #444; margin-top: 2px; }
+        .sedes { text-align: right; font-size: 11.5px; }
+        .sedes b { display: block; }
+        .titulo { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; padding: 7px 12px; background: #2b2f36; color: #fff; border-radius: 4px; }
+        .titulo strong { font-size: 15px; letter-spacing: .02em; }
+        h2 { margin: 12px 0 5px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: #333; }
+        .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 18px; }
+        .rejilla div { display: flex; gap: 6px; }
+        .rejilla .ancho { grid-column: 1 / -1; }
+        .rejilla span:first-child { color: #555; white-space: nowrap; }
+        .caja { border: 1px solid #111; border-radius: 4px; padding: 7px 10px; min-height: 22mm; white-space: pre-line; }
+        .aviso { margin-top: 5px; font-weight: 600; font-size: 11.5px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { background: #2b2f36; color: #fff; text-align: left; padding: 5px 8px; }
+        td { padding: 5px 8px; border-bottom: 1px solid #ccc; }
+        .der { text-align: right; }
+        .totales { margin: 6px 0 0 auto; width: 62mm; font-size: 12.5px; }
+        .totales div { display: flex; justify-content: space-between; padding: 2px 0; }
+        .totales .fuerte { border-top: 1px solid #111; margin-top: 3px; padding-top: 4px; font-weight: 700; }
+        .nota { margin-top: 12px; font-size: 10.5px; color: #333; line-height: 1.45; }
+        .nota p { margin: 0 0 3px; }
+        .firmas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 34px; }
+        .firmas div { border-top: 1px solid #111; padding-top: 4px; text-align: center; font-size: 11.5px; }
+        .acciones { max-width: 190mm; margin: 12px auto; padding: 0 6mm; }
         .acciones button { font: inherit; padding: 8px 16px; cursor: pointer; }
         @media print { .acciones { display: none; } .hoja { padding: 0; } }
     </style>
@@ -38,55 +57,90 @@
 <body>
 <div class="acciones"><button type="button" onclick="window.print()">Imprimir</button></div>
 <div class="hoja">
-    <header>
-        <div>
-            <h1>{{ $taller?->nombre ?? 'MORANSOFT' }}</h1>
-            <div class="chico">{{ $orden->sucursal?->nombre }}@if ($orden->sucursal?->direccion) · {{ $orden->sucursal->direccion }}@endif</div>
-            @if ($orden->sucursal?->telefono)<div class="chico">Tel. {{ $orden->sucursal->telefono }}</div>@endif
+    <div class="cabecera">
+        <div class="marca">
+            @if ($logo)<img src="{{ $logo }}" alt="Logo de {{ $taller->nombre }}">@endif
+            <h1>{{ $taller->nombre }}</h1>
+            @if ($taller->ruc)<p>RUC {{ $taller->ruc }}</p>@endif
         </div>
-        <div>
-            <div class="chico" style="text-align:right">Comprobante de ingreso</div>
-            <div class="num">{{ $orden->numero }}</div>
-            <div class="chico" style="text-align:right">{{ $orden->created_at?->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</div>
+        <div class="qr">
+            {!! $qr !!}
+            <small>Escanee para seguir su reparación</small>
         </div>
-    </header>
-
-    <section>
-        <h2>Cliente</h2>
-        <dl>
-            <dt>Nombre</dt><dd>{{ trim($cliente?->nombres.' '.$cliente?->apellidos) }}</dd>
-            <dt>Identificación</dt><dd>{{ $cliente?->identificacion }}</dd>
-            <dt>Contacto</dt><dd>{{ $cliente?->celular ?? $cliente?->telefono }}</dd>
-        </dl>
-    </section>
-
-    <section>
-        <h2>Equipo</h2>
-        <dl>
-            <dt>Equipo</dt><dd>{{ $descripcion !== '' ? $descripcion : 'Sin detalle' }}</dd>
-            @if ($equipo?->serie)<dt>Serie</dt><dd>{{ $equipo->serie }}</dd>@endif
-            @if ($equipo?->pulgadas)<dt>Pulgadas</dt><dd>{{ $equipo->pulgadas }}"</dd>@endif
-            <dt>Falla reportada</dt><dd>{{ $orden->falla_reportada }}</dd>
-            @if ($orden->observaciones_recepcion)<dt>Estado al recibir</dt><dd>{{ $orden->observaciones_recepcion }}</dd>@endif
-        </dl>
-    </section>
-
-    <section class="qr">
-        {!! $qr !!}
-        <div>
-            <strong>Escanee para seguir su reparación</strong>
-            <div class="chico">Con la cámara del teléfono o con la app de MORANSOFT.</div>
-            <div class="corto">{{ $orden->codigoCortoLegible() }}</div>
-            <div class="chico">Si no puede escanear, escriba este código en la app.</div>
+        <div class="sedes">
+            @foreach ($sucursales as $sede)
+                <b>{{ $sede->es_matriz ? 'Matriz' : $sede->nombre }}</b>
+                {{ $sede->direccion }}@if ($sede->telefono)<br>Tel: {{ $sede->telefono }}@endif
+                <br>
+            @endforeach
         </div>
-    </section>
-
-    <div class="firmas">
-        <div>Recibido por (taller)</div>
-        <div>Cliente</div>
     </div>
 
-    <p class="nota">Documento interno del taller. No es una factura ni un comprobante tributario. Conserve este comprobante.</p>
+    <div class="titulo">
+        <strong>ORDEN DE SERVICIO {{ $orden->numero }}</strong>
+        <span>Fecha: {{ $orden->created_at?->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</span>
+    </div>
+
+    <h2>Información del cliente</h2>
+    <div class="rejilla">
+        <div><span>Nombres:</span><span>{{ $cliente?->nombres }}</span></div>
+        <div><span>Apellidos:</span><span>{{ $cliente?->apellidos }}</span></div>
+        <div><span>Cédula / RUC:</span><span>{{ $cliente?->identificacion }}</span></div>
+        <div><span>Teléfono:</span><span>{{ $cliente?->celular ?? $cliente?->telefono }}</span></div>
+        <div><span>Dirección:</span><span>{{ $cliente?->direccion }}</span></div>
+        <div><span>Ciudad:</span><span>{{ $cliente?->ciudad }}</span></div>
+        <div><span>Correo:</span><span>{{ $cliente?->email }}</span></div>
+        <div><span>Registrado por:</span><span>{{ $registradoPor ? trim($registradoPor->nombres.' '.$registradoPor->apellidos) : '' }}</span></div>
+    </div>
+
+    <h2>Equipo</h2>
+    <div class="rejilla">
+        <div><span>Equipo:</span><span>{{ $tipo ?? 'Sin detalle' }}</span></div>
+        <div><span>Marca:</span><span>{{ $marca }}</span></div>
+        <div><span>Modelo:</span><span>{{ $modelo?->nombre }}</span></div>
+        <div><span>Serie (S/N):</span><span>{{ $equipo?->serie }}</span></div>
+        @if ($equipo?->pulgadas)<div><span>Pulgadas:</span><span>{{ $equipo->pulgadas }}"</span></div>@endif
+        @if ($equipo?->color)<div><span>Color:</span><span>{{ $equipo->color }}</span></div>@endif
+    </div>
+
+    <h2>Observación de ingreso</h2>
+    <div class="caja">{{ $orden->falla_reportada }}@if ($orden->observaciones_recepcion){{ "\n" }}Estado al recibir: {{ $orden->observaciones_recepcion }}@endif</div>
+    <p class="aviso">☐ El cliente acepta el riesgo de encendido o de pérdida de información.</p>
+
+    <h2>Detalle de la reparación</h2>
+    <table>
+        <thead><tr><th>Descripción</th><th class="der" style="width:18mm">Cant.</th><th class="der" style="width:26mm">Valor</th></tr></thead>
+        <tbody>
+            @forelse ($lineas as $linea)
+                <tr><td>{{ $linea->descripcion }}</td><td class="der">{{ rtrim(rtrim(number_format((float) $linea->cantidad, 2), '0'), '.') }}</td><td class="der">{{ $dinero($linea->subtotal) }}</td></tr>
+            @empty
+                <tr><td colspan="3" style="height:16mm;color:#777">Por definir después de la revisión. El taller informará el valor antes de reparar.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+    <div class="totales">
+        <div><span>Subtotal</span><span>{{ $dinero($orden->subtotal) }}</span></div>
+        <div><span>IVA {{ rtrim(rtrim(number_format($ivaPorcentaje, 2), '0'), '.') }}%</span><span>{{ $dinero($orden->iva) }}</span></div>
+        <div class="fuerte"><span>Total a pagar</span><span>{{ $dinero($orden->total) }}</span></div>
+        <div><span>Abono</span><span>{{ $dinero($abono) }}</span></div>
+        <div><span>Saldo</span><span>{{ $dinero(max(0, (float) $orden->total - $abono)) }}</span></div>
+    </div>
+
+    <div class="nota">
+        <p><b>Nota:</b> Todo chequeo o diagnóstico será cobrado, aunque el cliente decida no continuar con la reparación. Si se requieren repuestos adicionales, se le informará antes y deberán ser autorizados por usted.</p>
+        <p>El equipo se revisa en su presencia antes de ser abierto. Revise que todo funcione correctamente antes de retirarlo.</p>
+        <p>Garantía de {{ $condiciones['garantia_dias'] }} días sobre la falla reparada, válida solo con este comprobante. No cubre manipulación por el usuario, golpes, humedad, líquidos, descargas eléctricas ni cargadores genéricos.</p>
+        <p><b>Retirar el equipo antes de {{ $condiciones['dias_retiro'] }} días</b> desde la fecha de ingreso. Pasado ese tiempo el taller no se hace responsable y se cobrará bodegaje de {{ $dinero($condiciones['bodegaje']) }} por día.</p>
+        <p>Este es el único comprobante para retirar su equipo. Con el código <b>{{ $orden->codigoCortoLegible() }}</b> puede ver el avance en la app o escaneando el QR.</p>
+        <p>Cliente: acepto las condiciones en que fue recibido mi equipo y me hago voluntariamente responsable de asumir los costos de reparación o revisión.</p>
+        <p>Documento interno del taller. No es una factura ni un comprobante tributario.</p>
+    </div>
+
+    <div class="firmas">
+        <div>Entrega (cliente)</div>
+        <div>Recibe (taller)</div>
+        <div>Retira</div>
+    </div>
 </div>
 </body>
 </html>

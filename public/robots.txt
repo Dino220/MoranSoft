@@ -1,2 +1,12 @@
 User-agent: *
-Disallow:
+Disallow: /s/
+Disallow: /seguimiento/
+Disallow: /consultar
+Disallow: /dashboard
+Disallow: /ordenes
+Disallow: /cotizaciones
+Disallow: /login
+Disallow: /api/
+
+# Cuando tenga dominio propio, reemplace la URL por la real.
+Sitemap: http://localhost/sitemap.xml

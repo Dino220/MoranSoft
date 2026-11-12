@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\PerteneceAUnTaller;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
@@ -42,5 +43,21 @@ class MovimientoInventario extends Model
             'costo_unitario' => 'decimal:4',
             'fecha' => 'datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Producto, $this>
+     */
+    public function producto(): BelongsTo
+    {
+        return $this->belongsTo(Producto::class);
+    }
+
+    /**
+     * @return BelongsTo<Usuario, $this>
+     */
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(Usuario::class);
     }
 }

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['nombre', 'ruc', 'razon_social', 'direccion', 'telefono', 'email', 'moneda', 'configuracion', 'activo'])]
+#[Fillable(['nombre', 'ruc', 'razon_social', 'direccion', 'telefono', 'email', 'moneda', 'configuracion', 'logo_ruta', 'activo'])]
 class Taller extends Model
 {
     /** @use HasFactory<TallerFactory> */
@@ -53,5 +53,15 @@ class Taller extends Model
     public function usuarios(): HasMany
     {
         return $this->hasMany(Usuario::class);
+    }
+
+    /**
+     * Dirección del logo cargado por el taller (con la fecha para que el navegador no use uno viejo), o null si no hay.
+     */
+    public function logoUrl(): ?string
+    {
+        return $this->logo_ruta === null
+            ? null
+            : route('taller.logo', ['id' => $this->id, 'v' => $this->updated_at?->timestamp]);
     }
 }

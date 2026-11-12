@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Documento que acompaña el traslado de productos entre dos sucursales. Agrupa una o más
  * transferencias del mismo origen y destino. La sucursal de destino confirma la recepción.
- * Es un documento interno: no es una guía de remisión electrónica del SRI.
+ * Es un documento interno: no es una guía de remisión del SRI: en pantalla se llama "traslado entre sucursales".
  */
 #[Fillable(['taller_id', 'sucursal_origen_id', 'sucursal_destino_id', 'transportista', 'observaciones',
     'emitida_por_usuario_id', 'emitida_at'])]

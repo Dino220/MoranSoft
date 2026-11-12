@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
+use App\Services\Notificador;
 use Carbon\CarbonInterface;
 use Database\Factories\OrdenServicioFactory;
 use DomainException;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -199,7 +201,9 @@ class OrdenServicio extends Model
             throw new DomainException('La orden tiene saldo pendiente y no puede entregarse.');
         }
 
-        DB::transaction(function () use ($nuevo, $anterior, $usuario, $comentario) {
+        $cambio = null;
+
+        DB::transaction(function () use ($nuevo, $anterior, $usuario, $comentario, &$cambio) {
             $this->estado = $nuevo;
 
             if ($nuevo === self::ESTADO_ENTREGADO) {
@@ -209,7 +213,7 @@ class OrdenServicio extends Model
 
             $this->save();
 
-            OrdenEstado::create([
+            $cambio = OrdenEstado::create([
                 'orden_servicio_id' => $this->id,
                 'estado_anterior' => $anterior,
                 'estado_nuevo' => $nuevo,
@@ -217,6 +221,12 @@ class OrdenServicio extends Model
                 'comentario' => $comentario,
             ]);
         });
+
+        $cliente = Cliente::withoutGlobalScopes()->find($this->cliente_id);
+
+        if ($cliente !== null) {
+            app(Notificador::class)->plantillaParaCliente('estado_'.$nuevo, $cliente, $this, [], 'estado:'.$this->id.':'.$cambio?->id);
+        }
     }
 
     /**
@@ -232,6 +242,14 @@ class OrdenServicio extends Model
             'hasta_fecha', 'manual' => $this->garantia_hasta,
             default => null,
         };
+    }
+
+    /**
+     * @return HasOne<AbandonoEquipo, $this>
+     */
+    public function abandono(): HasOne
+    {
+        return $this->hasOne(AbandonoEquipo::class, 'orden_servicio_id');
     }
 
     /**
@@ -358,6 +376,16 @@ class OrdenServicio extends Model
     }
 
     /**
+     * Cotización de la que nació esta orden, si la hay.
+     *
+     * @return HasOne<Cotizacion, $this>
+     */
+    public function cotizacion(): HasOne
+    {
+        return $this->hasOne(Cotizacion::class, 'orden_servicio_id');
+    }
+
+    /**
      * @return HasMany<SesionTrabajo, $this>
      */
     public function sesiones(): HasMany
@@ -443,6 +471,15 @@ class OrdenServicio extends Model
             $this->tecnico_id = $tecnico->id;
             $this->save();
         });
+
+        app(Notificador::class)->paraUsuario(
+            $tecnico,
+            'orden_asignada',
+            'Nueva orden asignada',
+            "Le asignaron la orden {$this->numero}: {$this->falla_reportada}",
+            $this,
+            'asignacion:'.$this->id.':'.$tecnico->id.':'.now()->format('YmdHis'),
+        );
     }
 
     /**

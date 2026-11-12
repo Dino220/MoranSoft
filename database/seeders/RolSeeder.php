@@ -34,7 +34,7 @@ class RolSeeder extends Seeder
                 ],
             ],
             'BODEGUERO' => [
-                'descripcion' => 'Compras, despacho de requisiciones, guías de remisión',
+                'descripcion' => 'Compras, despacho de requisiciones, traslados entre sucursales',
                 'permisos' => [
                     'inventario.ver', 'inventario.ajustar', 'compras.registrar', 'requisiciones.aprobar',
                     'guias.emitir',

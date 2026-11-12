@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\PerteneceAUnTaller;
+use App\Services\Notificador;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,6 +41,15 @@ class Pago extends Model
     protected static function booted(): void
     {
         static::saved(fn (Pago $pago) => $pago->orden?->recalcularTotales());
+
+        static::created(function (Pago $pago) {
+            $orden = OrdenServicio::withoutGlobalScopes()->find($pago->orden_servicio_id);
+            $cliente = $orden ? Cliente::withoutGlobalScopes()->find($orden->cliente_id) : null;
+
+            if ($orden !== null && $cliente !== null) {
+                app(Notificador::class)->plantillaParaCliente('pago_recibido', $cliente, $orden, ['monto' => '$'.number_format((float) $pago->monto, 2)], 'pago:'.$pago->id);
+            }
+        });
     }
 
     /**
