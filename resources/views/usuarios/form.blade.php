@@ -1,4 +1,6 @@
-@php($sel = collect(old('sucursales', $asignadas))->map(fn ($v) => (int) $v)->all())
+@php
+    $sel = collect(old('sucursales', $asignadas))->map(fn ($v) => (int) $v)->all();
+@endphp
 <x-app-layout :titulo="$usuario ? 'Editar usuario' : 'Nuevo usuario'">
     <x-slot name="header">{{ $usuario ? 'Editar usuario' : 'Nuevo usuario' }}</x-slot>
     <x-slot name="acciones"><a href="{{ route('usuarios.index') }}" class="btn-secundario">Volver</a></x-slot>
