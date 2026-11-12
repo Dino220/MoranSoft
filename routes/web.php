@@ -20,6 +20,7 @@ use App\Http\Controllers\ParametrosWebController;
 use App\Http\Controllers\ProductoWebController;
 use App\Http\Controllers\ProveedorWebController;
 use App\Http\Controllers\ReabastecimientoWebController;
+use App\Http\Controllers\RolWebController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReporteWebController;
 use App\Http\Controllers\SeguimientoController;
@@ -87,6 +88,15 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permiso:parametros.editar')->prefix('empresa')->name('empresa.')->group(function () {
         Route::get('/', [EmpresaWebController::class, 'edit'])->name('edit');
         Route::put('/', [EmpresaWebController::class, 'update'])->name('update');
+    });
+
+    Route::middleware('permiso:roles.gestionar')->prefix('roles')->name('roles.')->group(function () {
+        Route::get('/', [RolWebController::class, 'index'])->name('index');
+        Route::get('/nuevo', [RolWebController::class, 'create'])->name('create');
+        Route::post('/', [RolWebController::class, 'store'])->name('store');
+        Route::get('/{id}/editar', [RolWebController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [RolWebController::class, 'update'])->whereNumber('id')->name('update');
+        Route::delete('/{id}', [RolWebController::class, 'destroy'])->whereNumber('id')->name('destroy');
     });
 
     Route::middleware('permiso:parametros.editar')->group(function () {
@@ -176,6 +186,10 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('permiso:usuarios.gestionar')->prefix('usuarios')->name('usuarios.')->group(function () {
         Route::get('/', [UsuarioWebController::class, 'index'])->name('index');
+        Route::get('/nuevo', [UsuarioWebController::class, 'create'])->name('create');
+        Route::post('/', [UsuarioWebController::class, 'store'])->name('store');
+        Route::get('/{id}/editar', [UsuarioWebController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [UsuarioWebController::class, 'update'])->whereNumber('id')->name('update');
         Route::post('/{id}/desbloquear', [UsuarioWebController::class, 'desbloquear'])->whereNumber('id')->name('desbloquear');
         Route::post('/{id}/activo', [UsuarioWebController::class, 'alternarActivo'])->whereNumber('id')->name('activo');
     });

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Auditoria;
 use App\Models\Rol;
+use App\Models\Sucursal;
 use App\Models\Usuario;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -153,6 +154,93 @@ class GestionUsuarios
             $objetivo->desbloquear();
 
             $this->registrar($actor, $objetivo, 'DESBLOQUEAR_CUENTA', null);
+        });
+    }
+
+    /**
+     * Cambia los datos personales y de contacto de un usuario del taller.
+     *
+     * @param  array{nombres: string, apellidos: string, email: string, telefono?: ?string, especialidad?: ?string, costo_hora?: float|int|string|null}  $datos
+     *
+     * @throws AuthorizationException
+     * @throws DomainException
+     */
+    public function actualizarDatos(Usuario $actor, Usuario $objetivo, array $datos): void
+    {
+        $this->exigirPermiso($actor);
+        $this->exigirMismoTaller($actor, $objetivo);
+
+        if (Usuario::withoutGlobalScopes()->withTrashed()->where('email', $datos['email'])->where('id', '!=', $objetivo->id)->exists()) {
+            throw new DomainException('Ya existe una cuenta con ese correo.');
+        }
+
+        DB::transaction(function () use ($actor, $objetivo, $datos) {
+            $objetivo->update([
+                'nombres' => $datos['nombres'],
+                'apellidos' => $datos['apellidos'],
+                'email' => $datos['email'],
+                'telefono' => $datos['telefono'] ?? null,
+                'especialidad' => $datos['especialidad'] ?? null,
+                'costo_hora' => $datos['costo_hora'] ?? null,
+            ]);
+
+            $this->registrar($actor, $objetivo, 'ACTUALIZAR_USUARIO', 'Datos personales actualizados');
+        });
+    }
+
+    /**
+     * Define en qué sucursales trabaja el usuario y cuál es la principal. Debe tener al menos una.
+     *
+     * @param  array<int, int>  $sucursalIds
+     *
+     * @throws AuthorizationException
+     * @throws DomainException
+     */
+    public function asignarSucursales(Usuario $actor, Usuario $objetivo, array $sucursalIds, ?int $principalId = null): void
+    {
+        $this->exigirPermiso($actor);
+        $this->exigirMismoTaller($actor, $objetivo);
+
+        $ids = array_values(array_unique(array_map('intval', $sucursalIds)));
+
+        if ($ids === []) {
+            throw new DomainException('Asigne al menos una sucursal.');
+        }
+
+        $validas = Sucursal::withoutGlobalScopes()->where('taller_id', $actor->taller_id)->whereIn('id', $ids)->pluck('id')->all();
+
+        if (count($validas) !== count($ids)) {
+            throw new DomainException('Alguna sucursal no existe o es de otro taller.');
+        }
+
+        $principalId = in_array($principalId, $ids, true) ? $principalId : $ids[0];
+
+        DB::transaction(function () use ($actor, $objetivo, $ids, $principalId) {
+            $objetivo->sucursales()->sync(collect($ids)->mapWithKeys(fn ($id) => [$id => ['es_principal' => $id === $principalId]])->all());
+
+            $this->registrar($actor, $objetivo, 'ASIGNAR_SUCURSALES', 'Sucursales: '.implode(', ', $ids).' (principal '.$principalId.')');
+        });
+    }
+
+    /**
+     * Pone una contraseña nueva a la cuenta de un usuario del taller.
+     *
+     * @throws AuthorizationException
+     * @throws DomainException
+     */
+    public function restablecerPassword(Usuario $actor, Usuario $objetivo, string $password): void
+    {
+        $this->exigirPermiso($actor);
+        $this->exigirMismoTaller($actor, $objetivo);
+
+        if (mb_strlen($password) < 8) {
+            throw new DomainException('La contraseña debe tener al menos 8 caracteres.');
+        }
+
+        DB::transaction(function () use ($actor, $objetivo, $password) {
+            $objetivo->update(['password' => $password]);
+
+            $this->registrar($actor, $objetivo, 'RESTABLECER_PASSWORD', null);
         });
     }
 
