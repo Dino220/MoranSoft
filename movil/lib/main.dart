@@ -5,6 +5,7 @@ import 'api/api_client.dart';
 import 'config.dart';
 import 'screens/acceso_screen.dart';
 import 'screens/ordenes_screen.dart';
+import 'state/notificaciones_provider.dart';
 import 'state/sesion_provider.dart';
 import 'theme/tema.dart';
 
@@ -17,11 +18,18 @@ class MoransoftApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => SesionProvider(
-        api: ApiClient(baseUrl: apiUrl),
-        almacen: AlmacenTokenSeguro(),
-      )..iniciar(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => SesionProvider(
+            api: ApiClient(baseUrl: apiUrl),
+            almacen: AlmacenTokenSeguro(),
+          )..iniciar(),
+        ),
+        ChangeNotifierProvider(
+          create: (c) => NotificacionesProvider(api: c.read<SesionProvider>().api),
+        ),
+      ],
       child: MaterialApp(
         title: 'MORANSOFT',
         debugShowCheckedModeBanner: false,

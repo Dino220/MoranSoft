@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../api/api_client.dart';
 import '../models/seguimiento.dart';
+import '../state/notificaciones_provider.dart';
 import '../state/sesion_provider.dart';
 import '../widgets/tarjeta_orden.dart';
 import 'escaner_screen.dart';
+import 'notificaciones_screen.dart';
 import 'seguimiento_screen.dart';
 
 class OrdenesScreen extends StatefulWidget {
@@ -22,6 +24,15 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
   void initState() {
     super.initState();
     _futuro = _cargar();
+    _avisos = context.read<NotificacionesProvider>()..iniciar();
+  }
+
+  late final NotificacionesProvider _avisos;
+
+  @override
+  void dispose() {
+    _avisos.detener();
+    super.dispose();
   }
 
   Future<List<Seguimiento>> _cargar() async {
@@ -55,6 +66,7 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
       appBar: AppBar(
         title: const Text('Mis reparaciones'),
         actions: [
+          const CampanaAvisos(),
           PopupMenuButton<String>(
             tooltip: 'Mi cuenta',
             icon: const Icon(Icons.account_circle_outlined),
